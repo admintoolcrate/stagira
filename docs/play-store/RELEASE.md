@@ -141,8 +141,8 @@ Until this is done, sync only works for the test users you've added.
 
 ## Every update after that
 
-- Raise `versionCode` (and `versionName`) in `app/build.gradle.kts`; Play rejects a repeated
-  `versionCode`.
+- Raise `versionName` in `app/build.gradle.kts`. `versionCode` takes care of itself: CI sets it
+  to 1000 + the run number, so every upload has a new, higher code (Play rejects a repeated one).
 - Build the signed bundle (locally or the CI artifact), upload to a track, promote to production.
 
 ## Uploads from GitHub (one-time setup)

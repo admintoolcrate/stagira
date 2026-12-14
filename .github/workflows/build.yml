@@ -46,8 +46,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Verify Aristotle quotations against the source text
         run: python3 tools/verify_quotes.py
-      - name: Unit tests and debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Unit tests, lint and debug APK
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
       - uses: actions/upload-artifact@v5
         with:
           name: stagira-debug
