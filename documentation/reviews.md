@@ -3,6 +3,24 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 14 December 2026: TalkBack on the goal list and calendar
+
+Checked: what TalkBack reads on the goal list, the + button and the calendar, from the code's
+semantics (not yet on a phone). Icon buttons were all named; three places read badly.
+
+Fixed:
+
+- **Goal rows** were read piece by piece in layout order ("Mon · Wed · Fri, Read, 5 days to
+  1 week, 9, days, 40 percent"). Each row now reads as one sentence, title first: "Read: 9 days
+  kept. 5 days to 1 week. Due on Monday, Wednesday, Friday." The progress line is left out, since
+  the sentence already says how far there is to go. Nothing on screen changed.
+- **The + button** was named "New goal. Hold for quick log" on top of its two action labels, so
+  TalkBack said it twice, and had no button role. It is now "New goal", a button, with "Quick
+  log" as its long-press action.
+- **Today in the calendar** wasn't announced; its day now reads "…, today: kept".
+
+Still to check on a phone: the whole app with TalkBack on, and at the largest font size.
+
 ## 9 December 2026: 3.20 against the family look
 
 Checked: the app's code, the review screens, a new full-length drawing of Settings and the

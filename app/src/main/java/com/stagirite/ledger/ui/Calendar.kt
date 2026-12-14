@@ -148,7 +148,7 @@ private fun DayCell(
 ) {
     val ink = MaterialTheme.colorScheme.onBackground
     val clickable = onClick != null && (state == DayState.Kept || state == DayState.Slip)
-    val label = "${day.format(mediumDate)}: " + when (state) {
+    val label = "${day.format(mediumDate)}${if (isToday) ", today" else ""}: " + when (state) {
         DayState.Kept -> "kept"
         DayState.Slip -> slipLabel.lowercase()
         DayState.Untracked -> "not tracked"
