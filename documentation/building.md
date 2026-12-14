@@ -4,6 +4,9 @@
 
 - `./gradlew assembleDebug testDebugUnitTest`: builds the debug app and runs the unit tests. It
   must pass before every commit.
+- `./gradlew lintDebug`: Android lint. CI runs it on every push and fails on any error; the
+  warnings (mostly suggestions to use KTX helpers, and newer library versions) are printed in the
+  build log under "Lint findings".
 - `./gradlew testDebugUnitTest -Pscreenshots=true`: also draws the screens with Robolectric.
   Review screens land in `app/build/review-screenshots/`; look at them after any visual change.
   The classes are in `app/src/test/java/com/stagirite/ledger/screenshots/`:

@@ -29,6 +29,7 @@ import android.os.Build
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -247,7 +248,7 @@ fun SettingsScreen(
 @Composable
 private fun SyncSection(sync: SyncManager, lock: AppLock) {
     val context = LocalContext.current
-    val activity = context as Activity
+    val activity = checkNotNull(LocalActivity.current)
     val scope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) sync.onAuthorizationResult(activity, result.data)
@@ -538,7 +539,7 @@ internal fun SwitchRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LockSection(settings: Settings, lock: AppLock) {
-    val activity = LocalContext.current as FragmentActivity
+    val activity = LocalActivity.current as FragmentActivity
     val available = remember { AppLock.available(activity) }
     SwitchRow(
         title = "App lock",
