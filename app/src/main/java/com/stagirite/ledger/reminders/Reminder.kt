@@ -18,9 +18,14 @@ import com.stagirite.ledger.data.GoalKind
 import com.stagirite.ledger.data.Settings
 import com.stagirite.ledger.data.plural
 import com.stagirite.ledger.widget.EXTRA_OPEN_GOAL
+import com.stagirite.ledger.widget.LedgerWidget
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import java.time.temporal.TemporalAdjusters
 
 /**
  * An optional daily nudge. The notification never names a goal, so nothing
@@ -57,16 +62,46 @@ object Reminder {
         }
     }
 
-    private fun scheduleGoal(context: Context, id: String, minutes: Int) {
-        val now = ZonedDateTime.now()
-        var next = ZonedDateTime.of(LocalDate.now(), LocalTime.of(minutes / 60, minutes % 60), now.zone)
-        if (!next.isAfter(now)) next = next.plusDays(1)
-        alarms(context).setInexactRepeating(
-            AlarmManager.RTC_WAKEUP,
-            next.toInstant().toEpochMilli(),
-            AlarmManager.INTERVAL_DAY,
-            goalPending(context, id),
-        )
+    private fun scheduleGoal(context: Context, id: String, minutes: Int) =
+        setAlarm(context, nextDaily(ZonedDateTime.now(), minutes), goalPending(context, id))
+
+    /**
+     * The next time the clock on the wall reads [minutes] past midnight, after [now]. Worked out
+     * in the phone's time zone, so a reminder stays at the same hour across a clock change: a
+     * repeating alarm every 24 hours would drift an hour each spring and autumn. In a spring-forward
+     * gap the time moves on to the first valid moment after it.
+     */
+    internal fun nextDaily(now: ZonedDateTime, minutes: Int): ZonedDateTime {
+        val time = LocalTime.of(minutes / 60 % 24, minutes % 60)
+        val today = ZonedDateTime.of(now.toLocalDate(), time, now.zone)
+        return if (today.isAfter(now)) today else ZonedDateTime.of(now.toLocalDate().plusDays(1), time, now.zone)
+    }
+
+    /** The next [day] (1 Monday to 7 Sunday) at [minutes] past midnight, after [now]. */
+    internal fun nextWeekly(now: ZonedDateTime, day: Int, minutes: Int): ZonedDateTime {
+        val time = LocalTime.of(minutes / 60 % 24, minutes % 60)
+        val date = now.toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.of(day.coerceIn(1, 7))))
+        val first = ZonedDateTime.of(date, time, now.zone)
+        return if (first.isAfter(now)) first else ZonedDateTime.of(date.plusWeeks(1), time, now.zone)
+    }
+
+    /**
+     * One alarm at [at]; the receiver sets the next one when it fires. Inexact, so no exact-alarm
+     * permission is needed, but allowed to go off while the phone is idle.
+     */
+    private fun setAlarm(context: Context, at: ZonedDateTime, pending: PendingIntent) =
+        alarms(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toInstant().toEpochMilli(), pending)
+
+    /** Sets the next alarm of the kind that just went off, if it's still wanted. */
+    internal fun rescheduleAfter(context: Context, intent: Intent) {
+        val settings = Settings(context)
+        when (intent.action) {
+            ACTION_WEEKLY -> if (settings.weekly) scheduleWeekly(context, settings.weeklyDay, settings.weeklyMinutes)
+            ACTION_GOAL -> intent.data?.lastPathSegment?.let { id ->
+                settings.goalReminders[id]?.let { scheduleGoal(context, id, it) }
+            }
+            else -> if (settings.reminder) schedule(context, settings.reminderMinutes)
+        }
     }
 
     // Alarms are told apart by their data, not their extras, so each goal gets its own address.
@@ -126,18 +161,8 @@ object Reminder {
         }
     }
 
-    private fun scheduleWeekly(context: Context, day: Int, minutes: Int) {
-        val now = ZonedDateTime.now()
-        var next = ZonedDateTime.of(LocalDate.now(), LocalTime.of(minutes / 60, minutes % 60), now.zone)
-            .with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.of(day)))
-        if (!next.isAfter(now)) next = next.plusWeeks(1)
-        alarms(context).setInexactRepeating(
-            AlarmManager.RTC_WAKEUP,
-            next.toInstant().toEpochMilli(),
-            AlarmManager.INTERVAL_DAY * 7,
-            weeklyPending(context),
-        )
-    }
+    private fun scheduleWeekly(context: Context, day: Int, minutes: Int) =
+        setAlarm(context, nextWeekly(ZonedDateTime.now(), day, minutes), weeklyPending(context))
 
     private fun cancelWeekly(context: Context) = alarms(context).cancel(weeklyPending(context))
 
@@ -173,17 +198,8 @@ object Reminder {
         }
     }
 
-    private fun schedule(context: Context, minutes: Int) {
-        val now = ZonedDateTime.now()
-        var next = ZonedDateTime.of(LocalDate.now(), LocalTime.of(minutes / 60, minutes % 60), now.zone)
-        if (!next.isAfter(now)) next = next.plusDays(1)
-        alarms(context).setInexactRepeating(
-            AlarmManager.RTC_WAKEUP,
-            next.toInstant().toEpochMilli(),
-            AlarmManager.INTERVAL_DAY,
-            pending(context),
-        )
-    }
+    private fun schedule(context: Context, minutes: Int) =
+        setAlarm(context, nextDaily(ZonedDateTime.now(), minutes), pending(context))
 
     private fun cancel(context: Context) = alarms(context).cancel(pending(context))
 
@@ -249,6 +265,8 @@ object Reminder {
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Each alarm goes off once; set the next before anything else can go wrong.
+        Reminder.rescheduleAfter(context, intent)
         when (intent.action) {
             Reminder.ACTION_WEEKLY -> Reminder.showWeekly(context)
             Reminder.ACTION_GOAL -> intent.data?.lastPathSegment?.let { Reminder.showGoal(context, it) }
@@ -257,10 +275,23 @@ class ReminderReceiver : BroadcastReceiver() {
     }
 }
 
-/** Alarms don't survive a reboot or an app update, and drift with clock changes; set the reminder again. */
+/**
+ * Alarms don't survive a reboot or an app update, and a change of clock or time zone moves the
+ * wall-clock time they were set for: set them again. The widgets are redrawn too, since a new
+ * time zone can change what day it is.
+ */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in RESCHEDULE_ON) Reminder.apply(context, Settings(context))
+        if (intent.action !in RESCHEDULE_ON) return
+        Reminder.apply(context, Settings(context))
+        val pending = goAsync()
+        MainScope().launch {
+            try {
+                runCatching { LedgerWidget.refresh(context.applicationContext) }
+            } finally {
+                pending.finish()
+            }
+        }
     }
 
     private companion object {

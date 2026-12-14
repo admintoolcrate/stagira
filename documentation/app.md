@@ -92,10 +92,13 @@ Play services' authorization API; the Play upload key's SHA-1 is registered on t
 
 ## Reminders
 
-`Reminder` schedules inexact daily repeating alarms (so no exact-alarm permission is needed): the
-daily reminder (with a Quick log action), the weekly review notification, and a reminder per goal
-(skipped on rest days and once a slip is logged). `BootReceiver` sets them again after a reboot, an app update or a
-change of time zone.
+`Reminder` sets one inexact alarm at a time for each reminder (so no exact-alarm permission is
+needed), and `ReminderReceiver` sets the next one each time it goes off: the daily reminder (with
+a Quick log action), the weekly review notification, and a reminder per goal (skipped on rest days
+and once a slip is logged). The next time is worked out on the wall clock in the phone's time zone
+(`nextDaily`, `nextWeekly`), so a reminder stays at the hour chosen when the clocks change.
+`BootReceiver` sets them again after a reboot, an app update, a change of the clock or of time
+zone, and redraws the widgets then too.
 
 ## Widgets
 
