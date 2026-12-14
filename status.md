@@ -5,7 +5,7 @@ working chat so a new chat can pick up from here. Read `CLAUDE.md` and `docs/fam
 first, and `documentation/` for how the app and website are built; update this file before you
 finish.
 
-Last updated: 9 December 2026.
+Last updated: 14 December 2026.
 
 ## The app
 
@@ -31,6 +31,44 @@ Last updated: 9 December 2026.
 - The design language is shared by Stagira, Lyceum, Telos, Kairos and Galene. The "Visual Style"
   chat pushes updates to branch `claude/intelligent-bohr-hgyu1x`. Merge it into `main` when it
   has new commits, before any UI, widget, store-graphic or website work.
+
+## Since 3.21 (on main, not released yet)
+
+Hardening for the production release, 14 December (PRs 27 to 31). No visual design changes: the
+family look is being reworked in toolcrate-family, so colours, fonts and layout wait for that.
+
+- The quote checker enforces whole sentences (PR 27).
+- Counts: a slip on what is now a rest day (after a schedule change) no longer comes off days
+  kept, so no figure goes below zero. Import says "Nothing new in that file" when the merge
+  changed nothing (PR 28).
+- Reminders are one alarm at a time, set for the wall-clock hour in the phone's time zone, so they
+  no longer drift an hour at the clock changes; widgets redraw on a clock or time-zone change
+  (PR 29).
+- TalkBack reads each goal row as one sentence; the + button and today in the calendar read
+  cleanly (PR 30).
+- CI runs Android lint and fails on errors; two lint errors fixed; unused widget drawables gone;
+  README and RELEASE.md corrected (PR 31).
+- These were merged with `[skip ci]`, so no beta release was published for them. The next
+  release run (bump `versionName` to 3.22 first) carries them.
+
+Only a phone can confirm (Stagira hasn't been tested on one yet):
+
+- reminders arriving day after day, including across a clock change, with battery saver on;
+- the whole app with TalkBack on, and at the largest font size;
+- the automatic backup file on Google Drive's file picker (some providers handle overwrite
+  differently);
+- moving to a new phone with Android's phone-to-phone transfer: `allowBackup="false"` stops cloud
+  backup, but Android 12+ still copies app data between phones. The ledger should come across;
+  sync then asks for the passphrase again, since its key is tied to the old phone's keystore.
+
+Stale branches to tidy (nothing deleted): `claude/whole-sentence-quotes`,
+`claude/rest-day-counts-and-imports`, `claude/reminders-keep-clock-time`,
+`claude/talkback-today-and-new-goal`, `claude/repo-health`, `claude/admiring-tesla-cjy5sl`,
+`claude/awesome-keller-2ax1go`, `claude/intelligent-bohr-hgyu1x`,
+`claude/kairos-android-architecture-ap2l0b`, `claude/optimistic-maxwell-a9x53u` (all merged);
+`ccr-5bfd2ecb-e792rb`, `ccr-b8a48d60-dtjtr9`, `claude/exciting-euler-mjnfev`,
+`claude/lyceum-android-journal-rwvg9x`, `claude/zen-goodall-2wl491` (unmerged, old: family-look
+drafts and history merges since superseded by toolcrate-family; check before deleting).
 
 ## 3.21 (on Internal testing)
 
@@ -102,7 +140,7 @@ decides to deploy; until then, work goes into making it better. The steps, in or
 
 - Quotes: 71 passages from the Nicomachean Ethics (Rackham) in `data/Quotes.kt`; run
   `tools/verify_quotes.py` after any change to them. They are whole sentences in inverted commas,
-  and the checker now enforces that (it caught one passage opening with "Still,", fixed 9 December).
+  and the checker enforces that.
 - Safe mode: `CrashLog` catches a startup crash and shows `CrashScreen` with the trace instead
   of closing (after the 3.16 startup crash from Tone's load order; see `ui/ToneTokens.kt`).
   Release builds keep line numbers (`-dontobfuscate`) so traces are readable.
