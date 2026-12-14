@@ -8,6 +8,7 @@ import com.stagirite.ledger.data.DayState
 import androidx.glance.text.TextDecoration
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.ActionCallback
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -250,6 +251,8 @@ internal fun serifBitmap(context: Context, text: String, px: Float): Bitmap = sy
 }
 
 /** A count set in the app's serif, as in the app itself. Scales with the text size up to 1.25×. */
+// Glance has no LocalConfiguration: its LocalContext is the only way to the font scale here.
+@SuppressLint("LocalContextConfigurationRead")
 @Composable
 internal fun SerifText(text: String, size: Float, color: ColorProvider) {
     val context = LocalContext.current

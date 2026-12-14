@@ -32,7 +32,7 @@ no analytics. The app is `com.stagirite.ledger`; the website (stagira.toolcrate.
   the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
 
 ## Build and test
-- Before every commit: `./gradlew assembleDebug testDebugUnitTest` must pass.
+- Before every commit: `./gradlew assembleDebug testDebugUnitTest lintDebug` must pass (CI runs all three).
 - After visual changes, draw and look at the screens:
   `./gradlew testDebugUnitTest -Pscreenshots=true` (review screens in `app/build/review-screenshots/`,
   store screenshots via `StoreScreenshots`).
