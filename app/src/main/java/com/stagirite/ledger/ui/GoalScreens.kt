@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.LaunchedEffect
 import com.stagirite.ledger.reminders.Reminder
@@ -256,6 +257,7 @@ fun GoalListScreen(
                     Modifier.combinedClickable(
                         onClickLabel = "New goal",
                         onLongClickLabel = "Quick log",
+                        role = Role.Button,
                         onClick = newGoal,
                         onLongClick = {
                             buzz()
@@ -264,7 +266,8 @@ fun GoalListScreen(
                     ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Filled.Add, contentDescription = "New goal. Hold for quick log")
+                    // The click labels above give TalkBack both actions; the name says what it is.
+                    Icon(Icons.Filled.Add, contentDescription = "New goal")
                 }
             }
         },
@@ -459,7 +462,26 @@ private fun LedgerRow(goal: Goal, today: LocalDate, onClick: () -> Unit, onLongC
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = "Quick actions")
                 .padding(horizontal = Space.xs, vertical = Space.l),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            val status = when {
+                milestoneToday -> "Milestone today"
+                goal.target != null && days >= goal.target -> "Target of ${plural(goal.target, "day")} reached"
+                goal.target != null -> "$days of ${plural(goal.target, "day")}"
+                days == 0L -> "Day one is tomorrow"
+                else -> "${plural(next - days, "day")} to ${Milestones.name(next, goal.currentStart) ?: plural(next, "day")}"
+            }
+            val count = when {
+                days == 0L && goal.slips.isEmpty() -> "started today"
+                days == 0L -> "0 days, trying again"
+                else -> "${plural(days, "day")} kept"
+            }
+            // TalkBack reads the row as one sentence, title first, rather than its pieces in layout order.
+            val spoken = "${goal.title}: $count. $status." +
+                if (goal.hasSchedule) " Due on " + java.time.DayOfWeek.entries.filter { it in goal.schedule }
+                    .joinToString(", ") { it.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault()) } + "." else ""
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+            ) {
                 if (goal.icon.isNotEmpty()) {
                     Box(Modifier.size(28.dp), contentAlignment = Alignment.CenterStart) { EmojiGlyph(goal.icon, 20.sp) }
                     Spacer(Modifier.width(Space.m))
@@ -476,13 +498,7 @@ private fun LedgerRow(goal: Goal, today: LocalDate, onClick: () -> Unit, onLongC
                     }
                     Text(goal.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
-                        when {
-                            milestoneToday -> "Milestone today"
-                            goal.target != null && days >= goal.target -> "Target of ${plural(goal.target, "day")} reached"
-                            goal.target != null -> "$days of ${plural(goal.target, "day")}"
-                            days == 0L -> "Day one is tomorrow"
-                            else -> "${plural(next - days, "day")} to ${Milestones.name(next, goal.currentStart) ?: plural(next, "day")}"
-                        },
+                        status,
                         style = MaterialTheme.typography.bodySmall,
                         // Milestones get the one accent, the muted gold the website uses for them.
                         color = if (milestoneToday) MaterialTheme.colorScheme.tertiary
@@ -511,8 +527,10 @@ private fun LedgerRow(goal: Goal, today: LocalDate, onClick: () -> Unit, onLongC
                 }
             }
             Spacer(Modifier.height(Space.m))
-            if (milestoneToday) ThinProgress(1f, gold = true)
-            else ThinProgress(goal.targetProgress(today) ?: Milestones.progress(days, goal.currentStart))
+            // The sentence above already says how far there is to go.
+            val line = Modifier.clearAndSetSemantics {}
+            if (milestoneToday) ThinProgress(1f, line, gold = true)
+            else ThinProgress(goal.targetProgress(today) ?: Milestones.progress(days, goal.currentStart), line)
         }
     }
 }
