@@ -123,7 +123,7 @@ fun Goal.progress(today: LocalDate, monthsBack: Int = 6): Progress {
             val from = maxOf(m.atDay(1), since)
             val until = minOf(m.atEndOfMonth(), today)
             val days = scheduledDaysBetween(from, until)
-            MonthKept(m, days - past.count { !it.isBefore(from) && !it.isAfter(until) }, days)
+            MonthKept(m, days - missedBetween(from, until), days)
         }.toList()
 
     // The verdict: run lengths and slip frequency, each a vote.

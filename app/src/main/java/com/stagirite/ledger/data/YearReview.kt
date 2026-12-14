@@ -43,7 +43,7 @@ fun yearReview(goals: List<Goal>, year: Int, today: LocalDate): YearReview? {
             val e = minOf(r.end, end)
             maxOf(0, ChronoUnit.DAYS.between(s, e))
         } ?: 0
-        YearGoalLine(g, g.scheduledDaysBetween(start, to) - slips, bestRun, slips)
+        YearGoalLine(g, g.scheduledDaysBetween(start, to) - g.missedBetween(start, to), bestRun, slips)
     }.sortedByDescending { it.daysKept }
 
     var allKept = 0L
