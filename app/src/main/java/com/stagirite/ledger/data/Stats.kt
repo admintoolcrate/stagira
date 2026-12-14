@@ -29,7 +29,6 @@ fun Goal.stats(today: LocalDate): GoalStats {
     val runs = runs(today)
     // Only days the goal was due count; rest days are neither kept nor missed.
     val tracked = scheduledDaysBetween(since, today)
-    val slipsSoFar = slips.count { !it.isAfter(today) }
     val monthAgo = today.minusDays(29)
     return GoalStats(
         current = daysKept(today),
@@ -37,7 +36,7 @@ fun Goal.stats(today: LocalDate): GoalStats {
         average = runs.map { it.days }.average(),
         freshStarts = freshStarts,
         daysTracked = tracked,
-        daysKept = tracked - slipsSoFar,
+        daysKept = tracked - missedBetween(since, today),
         slipsLast30 = slips.count { !it.isBefore(monthAgo) && !it.isAfter(today) },
         runs = runs,
         urgesTotal = urges.filterKeys { !it.isAfter(today) }.values.sum(),
@@ -69,6 +68,14 @@ fun Goal.scheduledDaysBetween(from: LocalDate, to: LocalDate): Long {
     }
     return n
 }
+
+/**
+ * Slips from [from] to [to] inclusive that fell on days the goal is due. A slip logged before the
+ * schedule changed can sit on what is now a rest day; it still shows as a slip, but a rest day
+ * isn't counted among the days due, so it can't be taken off the days kept either.
+ */
+fun Goal.missedBetween(from: LocalDate, to: LocalDate): Int =
+    slips.count { !it.isBefore(from) && !it.isAfter(to) && isScheduled(it) }
 
 /** Across every goal: how a day went for all the goals being tracked then. */
 fun overviewDayState(goals: List<Goal>, day: LocalDate, today: LocalDate): DayState {

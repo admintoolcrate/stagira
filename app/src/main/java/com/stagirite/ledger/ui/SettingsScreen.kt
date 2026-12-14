@@ -429,9 +429,12 @@ private fun DataSection(store: GoalStore, settings: Settings, sync: SyncManager,
         if (goals == null) {
             Toast.makeText(context, "That isn’t a ledger export", Toast.LENGTH_SHORT).show()
         } else {
-            store.mergeIn(goals)
-            sync.requestSync()
-            Toast.makeText(context, "Imported ${plural(goals.size.toLong(), "goal")}", Toast.LENGTH_SHORT).show()
+            // A goal changed here since the export, or deleted, keeps its newer state; say when nothing came in.
+            val changed = store.mergeIn(goals)
+            if (changed) sync.requestSync()
+            val message = if (changed) "Imported ${plural(goals.count { !it.deleted }.toLong(), "goal")}"
+            else "Nothing new in that file. Everything in it is already here."
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
     }
 

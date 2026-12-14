@@ -36,6 +36,12 @@ other days are rest days), `archived`, `notes` on slips, `urges` resisted per da
 encrypted real title and notes of a private goal), and `createdAt`, `updatedAt` and `deleted` for
 sync.
 
+- **Rest days and slips:** only days a goal is due count towards days kept. A slip logged before
+  the schedule changed can sit on what is now a rest day: it still shows as a slip, but it isn't
+  taken off the days kept (`missedBetween` in `Stats.kt`), so no count goes below zero.
+- **Import and merges:** an import, like a sync, merges goal by goal: the newer version of each
+  goal wins, and on a tie a deletion wins. An older export never undoes newer work or brings
+  back a goal deleted since; the import then says that nothing new came in.
 - **Runs:** the current run starts at the latest slip, or at `since`. Finished runs (`Streak`)
   are the spans between slips. `daysKept` counts whole days, so the starting day is 0.
 - **Milestones** (`Milestones` in `Goal.kt`): close together at first (1, 2, 3, 5, 7 … 100 days),

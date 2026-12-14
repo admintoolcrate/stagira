@@ -43,7 +43,7 @@ fun weekReview(goals: List<Goal>, end: LocalDate): WeekReview {
         GoalWeek(
             goal = g,
             due = due,
-            kept = due - slips,
+            kept = due - g.missedBetween(from, end),
             slips = slips,
             urges = g.urges.filterKeys(inWeek).values.sum(),
             milestones = g.runs(end).flatMap { run ->
