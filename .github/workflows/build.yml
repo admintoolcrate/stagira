@@ -48,11 +48,9 @@ jobs:
         run: python3 tools/verify_quotes.py
       - name: Unit tests, lint and debug APK
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug
-      - uses: actions/upload-artifact@v5
-        if: failure()
-        with:
-          name: lint-report
-          path: app/build/reports/lint-results-debug.*
+      - name: Lint findings
+        if: always()
+        run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt 2>/dev/null || true
       - uses: actions/upload-artifact@v5
         with:
           name: stagira-debug
