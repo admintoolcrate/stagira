@@ -15,7 +15,11 @@ no analytics. The app is `com.stagirite.ledger`; the website (stagira.toolcrate.
 ## Design language (ToolCrate family)
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
-  change, and change it in all five repos together.
+  change.
+- **Shared files have one source: `admintoolcrate/toolcrate-family`.** `docs/family-look.md`,
+  `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, the fonts and family marks under
+  `docs/assets/`, and `tools/family_graphics.py` are copied from its `files/`. Change them there and
+  run its `tools/sync.py pr`, which opens a pull request in each app; never edit them here.
 - In short: black on white, or white on true black; Stagira's own colours are its cover's, wine cloth
   `#2C1418` and gold foil `#DDB46C`, and nothing else. By day the accent is the cloth with foil on it, at night
   the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
@@ -24,7 +28,7 @@ no analytics. The app is `com.stagirite.ledger`; the website (stagira.toolcrate.
 - Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
   chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
   section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
-- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are identical in all five;
+- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are shared (from toolcrate-family);
   the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
 
 ## Build and test
