@@ -1,5 +1,8 @@
 package com.stagirite.ledger.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import com.stagirite.ledger.beta.BetaUpdates
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -187,11 +190,11 @@ fun OverviewDashboard(
 @Composable
 fun HomeNav(overview: Boolean, onSelect: (overview: Boolean) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
-        // The current tab sits in the soft tint, not a block of solid ink.
+        // The chosen item is ink with a 2 dp accent bar under its label; no pill (docs/family-look.md).
         val colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedIconColor = MaterialTheme.colorScheme.onSurface,
             selectedTextColor = MaterialTheme.colorScheme.onSurface,
-            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+            indicatorColor = Color.Transparent,
             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -199,15 +202,28 @@ fun HomeNav(overview: Boolean, onSelect: (overview: Boolean) -> Unit) {
             selected = !overview,
             onClick = { onSelect(false) },
             icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-            label = { Text("Goals") },
+            label = { NavLabel("Goals", !overview) },
             colors = colors,
         )
         NavigationBarItem(
             selected = overview,
             onClick = { onSelect(true) },
             icon = { Icon(Icons.Outlined.DateRange, contentDescription = null) },
-            label = { Text("Overview") },
+            label = { NavLabel("Overview", overview) },
             colors = colors,
+        )
+    }
+}
+
+/** A navigation label: Geist 500 13 sp, with a 2 dp accent bar under it when chosen. */
+@Composable
+private fun NavLabel(text: String, selected: Boolean) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
+        Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier.width(24.dp).height(2.dp)
+                .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
         )
     }
 }
@@ -271,7 +287,7 @@ fun ComingUpCard(goals: List<Goal>, today: LocalDate, onOpen: (Goal) -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(6.dp))
-                    ThinProgress(Milestones.progress(up.goal.daysKept(today), up.goal.currentStart), Modifier.width(120.dp))
+                    ThinProgress(Milestones.progress(up.goal.daysKept(today), up.goal.currentStart), Modifier.width(160.dp))
                 }
                 Spacer(Modifier.width(Space.m))
                 // How long to go, set like the counts: the number in the serif, the unit beneath.

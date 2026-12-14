@@ -82,7 +82,7 @@ class StoreScreenshots {
     private val privacy = Samples.privacy
 
     @Test
-    fun s1_goals() = shoot("1-goals", "Count the days you keep.") {
+    fun s1_goals() = shoot("1-goals", "Count the days you keep.", dark = true) {
         GoalListScreen(
             goals, today, SnackbarHostState(), privacy, emptyList(), SortOrder.Added,
             onSort = {}, onOpen = {}, onAdd = {}, onQuickSlip = { _, _ -> }, onQuickUrge = {},
@@ -92,7 +92,7 @@ class StoreScreenshots {
     }
 
     @Test
-    fun s2_goal() = shoot("2-goal", "Every day you hold to it adds to the count.") {
+    fun s2_goal() = shoot("2-goal", "Every day you hold to it adds to the count.", dark = true) {
         GoalDetailScreen(
             drink, drink.title, today, privacy,
             onBack = {}, onEdit = {}, onSlip = {}, onRemoveSlip = {}, onMoveStart = {}, onArchive = {}, onDelete = {},
@@ -119,24 +119,22 @@ class StoreScreenshots {
     }
 
     @Test
-    fun s6_dark() = shoot("6-dark", "No ads, no account, nothing to sell.", dark = true) {
-        GoalListScreen(
-            goals, today, SnackbarHostState(), privacy, emptyList(), SortOrder.LongestRun,
-            onSort = {}, onOpen = {}, onAdd = {}, onQuickSlip = { _, _ -> }, onQuickUrge = {},
-            onArchive = { _, _ -> }, onTitleLongPress = {}, onSettings = {}, onWeekly = {},
-            bottomBar = { HomeNav(false) {} },
+    fun s6_dark() = shoot("6-dark", "A quiet accent, if you want one.", dark = true, tone = Tone.Sage) {
+        com.stagirite.ledger.ui.AppearanceScreen(
+            com.stagirite.ledger.data.ThemeMode.Dark, Tone.Sage, 30, true, goals,
+            onMode = {}, onTone = {}, onCoverAtStart = {}, onWidgetTransparency = {}, onBack = {},
         )
     }
 
     @Test
-    fun s7_day_and_night() = shoot("7-day-and-night", "Wine by day, gold at night.", framed = false) { DayAndNight() }
+    fun s7_day_and_night() = shoot("7-day-and-night", "Black and white, by day and at night.", framed = false) { DayAndNight() }
 
-    private fun shoot(name: String, caption: String, dark: Boolean = false, framed: Boolean = true, screen: @Composable () -> Unit) {
+    private fun shoot(name: String, caption: String, dark: Boolean = false, framed: Boolean = true, tone: Tone = Tone.Mono, screen: @Composable () -> Unit) {
         // Some screens keep a clock or an animation running, so they're never "idle": drive the
         // clock by hand and let entrance animations finish before taking the picture.
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            LedgerTheme(dark) { Frame(caption, framed, screen) }
+            LedgerTheme(dark, tone) { Frame(caption, framed, screen) }
         }
         compose.mainClock.advanceTimeBy(3_000)
         shadowOf(Looper.getMainLooper()).idle()
@@ -151,8 +149,8 @@ class StoreScreenshots {
 }
 
 /**
- * The family look: the app's own page (white, or true black), the caption in EB Garamond in
- * ink, one colour, with the accent line under it, then the screen in a thin frame.
+ * The family look: the app's own page (white, or true black), the caption in Geist in ink, one
+ * colour, then the screen in a thin frame with 28 dp corners, as the website draws its phone.
  */
 @Composable
 private fun Frame(caption: String, framed: Boolean, screen: @Composable () -> Unit) {
@@ -164,14 +162,12 @@ private fun Frame(caption: String, framed: Boolean, screen: @Composable () -> Un
     ) {
         Text(
             caption,
-            style = LedgerType.name.copy(fontSize = 28.sp, lineHeight = 33.sp),
+            style = LedgerType.name.copy(fontSize = 28.sp, lineHeight = 32.sp),
             color = c.onBackground,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 28.dp),
         )
-        Spacer(Modifier.height(14.dp))
-        AccentRule(Modifier.width(48.dp), strong = true)
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(28.dp))
         if (!framed) {
             screen()
             return@Column
@@ -183,8 +179,8 @@ private fun Frame(caption: String, framed: Boolean, screen: @Composable () -> Un
             Modifier
                 .wrapContentHeight(Alignment.Top, unbounded = true)
                 .size(252.dp, 532.dp)
-                .clip(RoundedCornerShape(30.dp))
-                .border(1.dp, c.outline, RoundedCornerShape(30.dp)),
+                .clip(RoundedCornerShape(28.dp))
+                .border(1.dp, c.outline, RoundedCornerShape(28.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Box(
@@ -208,7 +204,7 @@ private fun DayAndNight() {
                     .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp)),
             ) {
                 Box(Modifier.requiredSize(360.dp, 760.dp).graphicsLayer { scaleX = 160f / 360f; scaleY = 160f / 360f }) {
-                    LedgerTheme(dark, Tone.Stagira, dark) {
+                    LedgerTheme(dark, Tone.Mono, dark) {
                         GoalDetailScreen(
                             Samples.drink, Samples.drink.title, Samples.today, Samples.privacy,
                             onBack = {}, onEdit = {}, onSlip = {}, onRemoveSlip = {}, onMoveStart = {}, onArchive = {}, onDelete = {},

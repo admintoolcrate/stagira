@@ -8,8 +8,8 @@ the store, sync and private titles.
 ## Opening
 
 - **The cover** (`Cover.kt`, `CoverGate`): started from the launcher with "Cover on opening" on,
-  Stagira's cover fills the screen for 1.4 s: the cloth, the tally mark in gold, the name, a
-  short rule and "ToolCrate". A tap lifts it. Never for a widget, shortcut, notification or
+  Stagira's cover fills the screen for 1.4 s: true black, the tally mark and the name in white,
+  the tagline and "ToolCrate" in mono. A tap lifts it. Never for a widget, shortcut, notification or
   rotation.
 - **Lock** (`LockScreen.kt`): with the app lock on, the ledger waits behind the phone's
   fingerprint, face or screen lock.
@@ -22,10 +22,10 @@ the store, sync and private titles.
 
 `GoalListScreen` in `GoalScreens.kt`. The first tab of two (`HomeNav` in `OverviewScreen.kt`).
 
-- The cover band (`CoverBand`, 64 dp) at the top: the mark and the name, with Sort and Settings
-  on the right. Long-press the name to open private titles.
-- Today's date, then one row per goal: icon, title (a private goal's cover name), the count in
-  Garamond, a progress line toward the next milestone or the target.
+- The header row (`AppHeader`) at the top: the mark and the name, today's date in mono, Settings
+  and Sort on the right. Long-press the name to open private titles.
+- The title, "Goals", then one row per goal: icon, title (a private goal's cover name), the count
+  in Geist Mono, a row of ticks toward the next milestone or the target.
 - Tap a row for its page; long-press for Log a slip or Archive, each with Undo.
 - The floating + button: tap for a new goal; hold for Quick log (any goal's slip or urge
   resisted, a new goal, the weekly review). Also from the launcher icon's long-press shortcuts.
@@ -57,7 +57,7 @@ the store, sync and private titles.
 - **Weekly review** (`WeeklyReviewScreen.kt`): the last seven days against the seven before,
   then a line per goal. From Overview, Quick log or the weekly notification.
 - **Your year** (`YearReviewScreen.kt`): days kept with nothing slipped, longest run,
-  milestones, urges resisted and a line per goal, on Stagira's cloth; any earlier year; share as
+  milestones, urges resisted and a line per goal, white on true black; any earlier year; share as
   an image, with names left off if you like (private goals are never named).
 
 ## Settings
@@ -66,7 +66,7 @@ the store, sync and private titles.
 
 | Section | Cards and rows |
 |---|---|
-| Appearance | One row, "Theme, cover and widgets", opening the Appearance page |
+| Appearance | One row, "Theme, accent, cover and widgets", opening the Appearance page (Theme, Accent, Cover on opening, Widget transparency) |
 | Your ledger | Personalise: Passages from Aristotle, Milestone celebrations, Vibration |
 | Reminders | Daily and weekly: the daily reminder and its time, the weekly review notification; a pointer to per-goal reminders |
 | Privacy | Lock and privacy: App lock, Lock after, Hide in recent apps, Hide widgets while locked, and what leaves the phone. Private titles: set, change or remove the PIN |

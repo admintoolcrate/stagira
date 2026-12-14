@@ -30,7 +30,7 @@ import com.stagirite.ledger.ui.LocalUiPrefs
 import com.stagirite.ledger.ui.LockScreen
 import com.stagirite.ledger.ui.UiPrefs
 import com.stagirite.ledger.ui.CoverGate
-import com.stagirite.ledger.ui.StagiraCover
+import com.stagirite.ledger.ui.StagiraIdentity
 import com.stagirite.ledger.ui.isLauncherStart
 import androidx.compose.material3.MaterialTheme
 import com.stagirite.ledger.widget.EXTRA_OPEN_GOAL
@@ -125,7 +125,7 @@ class MainActivity : FragmentActivity() {
             )
             CompositionLocalProvider(LocalUiPrefs provides prefs) {
                 LedgerTheme(dark, tone, black) {
-                  CoverGate(StagiraCover, launched, settings.coverAtStart, MaterialTheme.colorScheme.background) {
+                  CoverGate(StagiraIdentity, launched, settings.coverAtStart, MaterialTheme.colorScheme.background) {
                     if (lock.locked) {
                         LockScreen(onUnlock = { unlock() })
                     } else {

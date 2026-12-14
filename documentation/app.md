@@ -113,8 +113,8 @@ button and a milestone) and `widgetRoot()` (24 dp corners):
 | Overview | `OverviewWidgetReceiver` | This week, days kept and what's coming up |
 | Aristotle | `QuoteWidgetReceiver` | A passage from the Ethics, a new one each day, sized to fit |
 
-Glance can't load the app's fonts, so counts and passages set in EB Garamond are drawn to a
-bitmap and tinted (`SerifText`, `fitPassage`).
+Glance can't load the app's fonts, so counts (Geist Mono) and passages (Geist Light) are drawn
+to a bitmap and tinted (`SerifText`, `fitPassage`).
 
 ## Links from the sibling apps
 

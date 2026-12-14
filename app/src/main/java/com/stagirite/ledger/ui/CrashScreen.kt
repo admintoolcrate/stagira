@@ -53,11 +53,11 @@ fun CrashScreen(trace: String, canRetry: Boolean, onRetry: () -> Unit) {
                 )
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { send(context, trace) }) { Text("Send by email") }
-                    OutlinedButton(onClick = { copy(context, trace) }) { Text("Copy") }
+                    Button(shape = MaterialTheme.shapes.medium, onClick = { send(context, trace) }) { Text("Send by email") }
+                    OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = { copy(context, trace) }) { Text("Copy") }
                 }
                 if (canRetry) {
-                    OutlinedButton(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text("Try opening again") }
+                    OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text("Try opening again") }
                 }
                 Spacer(Modifier.height(16.dp))
                 SelectionContainer(

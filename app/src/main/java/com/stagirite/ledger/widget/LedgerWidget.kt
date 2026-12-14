@@ -70,7 +70,7 @@ import java.time.LocalDate
 
 /**
  * The widgets' colours (docs/family-look.md): the app theme's page colour, as see-through as the
- * widget transparency slider in Appearance says, ink type, and Stagira's wine or gold for
+ * widget transparency slider in Appearance says, ink type, and the chosen accent for
  * progress and milestones. Day and night follow the app's mode (the phone's, until one is chosen).
  */
 internal class Palette(
@@ -78,7 +78,7 @@ internal class Palette(
     val ink: ColorProvider,
     val muted: ColorProvider,
     val track: ColorProvider,
-    /** Stagira's own colour: wine by day, gold at night. */
+    /** The chosen accent (docs/family-look.md, "Accent themes"). */
     val accent: ColorProvider,
     /** Kept for the layouts that can draw an image behind; the family look has none. */
     val image: Int? = null,
@@ -93,7 +93,7 @@ internal fun palette(transparencyPercent: Int, tone: Tone = Tone.Default, mode: 
         background = ColorProvider(day = Color(day.page).copy(alpha = opacity), night = Color(night.page).copy(alpha = opacity)),
         ink = pair(day.ink, night.ink),
         muted = pair(day.muted, night.muted),
-        track = pair(day.hairline, night.hairline),
+        track = pair(day.off, night.off),
         accent = pair(day.brand, night.brand),
     )
 }
@@ -229,11 +229,12 @@ internal fun Header(c: Palette) {
 
 private val serifCache = HashMap<String, Bitmap>()
 
-/** [text] drawn in EB Garamond, white, to be tinted; Glance itself can't use the app's fonts. */
+/** [text] drawn in Geist Mono, white, to be tinted; Glance itself can't use the app's fonts. */
 internal fun serifBitmap(context: Context, text: String, px: Float): Bitmap = synchronized(serifCache) {
     serifCache.getOrPut("$text|${px.toInt()}") {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = ResourcesCompat.getFont(context, R.font.eb_garamond_regular)
+            typeface = ResourcesCompat.getFont(context, R.font.geist_mono)
+            fontVariationSettings = "'wght' 500"
             textSize = px
             color = android.graphics.Color.WHITE
             fontFeatureSettings = "tnum"

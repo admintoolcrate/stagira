@@ -22,8 +22,8 @@ A minimal Android app (**Stagira** on your home screen) that does one thing: nam
 - **Home-screen widgets** — Goal (free): one goal you choose, its count large; wide, a "Resisted +1"
   button for Vices; tall, the goal's week. Overview (free): this week, days kept and what's coming
   up. Goals: several goals with progress. Aristotle: a passage from the Ethics, a new one each day.
-  All: counts set in EB Garamond, from one cell up, on the app's white or black at the
-  transparency set in Settings → Appearance, "Milestone today" in the accent on the day (wine by day, gold at night). Private goals show their cover names;
+  All: counts set in Geist Mono, from one cell up, on the app's white or black at the
+  transparency set in Settings → Appearance, "Milestone today" in the accent you chose. Private goals show their cover names;
   optionally hidden while locked.
 - **Tablets and landscape** — screens keep a readable width in the middle.
 - **Accessibility** — TalkBack labels throughout (including the private-titles action), large text
@@ -172,8 +172,8 @@ can be cured.
 
 ## Third-party material
 
-Text is set in [Inter](https://github.com/google/fonts/tree/main/ofl/inter) (© 2016 The Inter
-Project Authors) and icons use [Noto Emoji](https://github.com/google/fonts/tree/main/ofl/notoemoji) (© 2013, 2022
+Text is set in [Geist and Geist Mono](https://github.com/vercel/geist-font) (© 2023 Vercel, in
+collaboration with basement.studio) and icons use [Noto Emoji](https://github.com/google/fonts/tree/main/ofl/notoemoji) (© 2013, 2022
 Google) under the SIL Open Font License 1.1, which allows bundling the font in an app; its licence
 ships inside the app and is shown in Settings → About. Quotations are from the Perseus Digital
 Library's Rackham text (CC BY-SA 4.0). Details in [`third_party/`](third_party/).

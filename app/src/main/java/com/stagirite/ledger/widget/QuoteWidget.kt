@@ -50,7 +50,7 @@ import java.time.LocalDate
 
 /**
  * The Aristotle widget: a passage from the Nicomachean Ethics, a different one
- * each day, laid out as the app sets its quotations: EB Garamond, a gold mark
+ * each day, laid out as the app sets its quotations: Geist Light, an accent mark
  * before and after, then a short rule and the attribution. The passage is sized
  * to fill the widget without being cut off. Nothing about your goals is shown,
  * so it stays the same with the app lock on.
@@ -121,7 +121,7 @@ private val passageCache = HashMap<String, Fitted?>()
 
 /**
  * Picks the day's passage, or the next one that fits, at the largest size between
- * 22sp and a readable minimum that fits the space; drawn in EB Garamond, white, to tint.
+ * 22sp and a readable minimum that fits the space; drawn in Geist Light, white, to tint.
  */
 private fun fitPassage(context: Context, pool: List<Quote>, widthPx: Int, heightPx: Int, short: Boolean): Fitted? {
     if (widthPx <= 0 || heightPx <= 0) return null
@@ -129,7 +129,7 @@ private fun fitPassage(context: Context, pool: List<Quote>, widthPx: Int, height
     val key = "${pool.first().text.hashCode()}|$widthPx|$heightPx|$scale"
     synchronized(passageCache) { passageCache[key]?.let { return it } }
     val density = context.resources.displayMetrics.density
-    val typeface = ResourcesCompat.getFont(context, R.font.eb_garamond_regular)
+    val typeface = ResourcesCompat.getFont(context, R.font.geist)
     val sizes = (if (short) 15 downTo 12 else 22 downTo 14).map { it.toFloat() }
     var result: Fitted? = null
     search@ for (quote in pool) {
@@ -137,6 +137,7 @@ private fun fitPassage(context: Context, pool: List<Quote>, widthPx: Int, height
         for (sp in sizes) {
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = typeface
+                fontVariationSettings = "'wght' 300"
                 textSize = sp * density * scale
                 color = android.graphics.Color.WHITE
             }

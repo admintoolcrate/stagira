@@ -1,5 +1,8 @@
 package com.stagirite.ledger.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.geometry.CornerRadius
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 
@@ -116,54 +119,59 @@ fun ledgerSegmentColors() = SegmentedButtonDefaults.colors(
     inactiveBorderColor = MaterialTheme.colorScheme.outlineVariant,
 )
 
+/**
+ * Progress as a row of tally ticks (docs/family-look.md, "Tally ticks"): 25 segments 3 dp apart,
+ * 10 dp tall, 1 dp corners; filled ticks in the accent, the rest `off`. New ticks fill once, left
+ * to right. [gold] (a milestone day) fills them all.
+ */
 @Composable
-fun ThinProgress(progress: Float, modifier: Modifier = Modifier, gold: Boolean = false) {
-    LinearProgressIndicator(
-        progress = { progress },
-        modifier = modifier
-            .fillMaxWidth()
-            .height(2.dp),
-        // On a milestone day the line is full, in the one accent colour.
-        color = if (gold) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.secondary,
-        trackColor = MaterialTheme.colorScheme.outlineVariant,
-        strokeCap = StrokeCap.Butt,
-        gapSize = 0.dp,
-        drawStopIndicator = {},
-    )
-}
+fun ThinProgress(progress: Float, modifier: Modifier = Modifier, gold: Boolean = false) =
+    TickBar(if (gold) 1f else progress, modifier)
 
-/** A small, spaced-out capital label above a group. */
+/** The family's tick bar: [count] ticks, the first [fraction] of them in the accent. */
 @Composable
-fun SectionHeading(title: String, modifier: Modifier = Modifier) {
-    // Plain words, not letter-spaced capitals, under a short accent rule as on the family's
-    // covers (docs/family-look.md).
-    Column(modifier.padding(start = 4.dp, bottom = 8.dp)) {
-        AccentRule(Modifier.width(20.dp), strong = true)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.semantics { heading() },
-        )
+fun TickBar(fraction: Float, modifier: Modifier = Modifier, count: Int = 25) {
+    val target = (fraction.coerceIn(0f, 1f) * count).roundToInt()
+    val filled by animateFloatAsState(
+        target.toFloat(),
+        animationSpec = tween(300, easing = FastOutSlowInEasing),
+        label = "ticks",
+    )
+    val on = MaterialTheme.colorScheme.primary
+    val off = LocalOff.current
+    Canvas(modifier.fillMaxWidth().height(10.dp)) {
+        val gap = 3.dp.toPx()
+        val w = (size.width - gap * (count - 1)) / count
+        val r = CornerRadius(1.dp.toPx())
+        for (i in 0 until count) {
+            drawRoundRect(
+                color = if (i < filled.roundToInt()) on else off,
+                topLeft = Offset(i * (w + gap), 0f),
+                size = Size(w, size.height),
+                cornerRadius = r,
+            )
+        }
     }
 }
 
-/**
- * An accent line (docs/family-look.md, "Accent lines"): above a section's name, beside a passage.
- * Wine by day, gold at night; dividers between items stay hairlines.
- */
+/** A section's name: `titleSmall` in ink, a heading to screen readers, no rule above it. */
 @Composable
-fun AccentRule(modifier: Modifier = Modifier, strong: Boolean = false) =
-    androidx.compose.material3.HorizontalDivider(
-        modifier,
-        thickness = if (strong) 1.5.dp else 0.75.dp,
-        color = MaterialTheme.colorScheme.primary.copy(alpha = if (strong) 1f else 0.6f),
+fun SectionHeading(title: String, modifier: Modifier = Modifier) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = modifier.padding(bottom = 8.dp).semantics { heading() },
     )
+}
 
-/** The accent line under a screen's title, across the page (docs/family-look.md, "Accent lines"). */
+/** Retired with the accent lines (docs/family-look.md, "Tally ticks, not accent lines"): draws nothing. */
 @Composable
-fun TitleRule() = AccentRule(Modifier.fillMaxWidth())
+fun AccentRule(@Suppress("UNUSED_PARAMETER") modifier: Modifier = Modifier, @Suppress("UNUSED_PARAMETER") strong: Boolean = false) = Unit
+
+/** No rule under a screen's title any more: its size and weight carry it. Draws nothing. */
+@Composable
+fun TitleRule() = Unit
 
 /** A number that rolls up or down to its new value. */
 @Composable
@@ -190,9 +198,10 @@ fun LedgerCard(
     padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    // 14 dp, the card colour and no outline (docs/family-look.md: one or the other, never both).
+    val shape = MaterialTheme.shapes.large
     val color = MaterialTheme.colorScheme.surfaceContainerLow
-    val edge = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val edge: BorderStroke? = null
     if (onClick != null && onLongClick != null) {
         Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = color, border = edge) {
             Column(
@@ -223,8 +232,8 @@ fun ProgressRing(
     description: String? = null,
     content: @Composable () -> Unit,
 ) {
-    val track = MaterialTheme.colorScheme.outlineVariant
-    val ink = MaterialTheme.colorScheme.onBackground
+    val track = LocalOff.current
+    val ink = MaterialTheme.colorScheme.primary
     // Eases to its new value, e.g. after a slip or as a day ticks over.
     val shown by animateFloatAsState(progress, animationSpec = tween(700), label = "ring")
     Box(
@@ -290,7 +299,7 @@ fun GoalIcon(icon: String, modifier: Modifier = Modifier, tile: Dp = 44.dp) {
     Box(
         modifier
             .size(tile)
-            .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium),
         contentAlignment = Alignment.Center,
     ) {
         EmojiGlyph(icon, (tile.value * 0.5f).sp)
@@ -333,7 +342,7 @@ fun QuoteBlock(quote: Quote, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(12.dp))
             Text(
                 it,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 14.sp),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -420,11 +429,6 @@ fun Wordmark(modifier: Modifier = Modifier, large: Boolean = true, subtitleAlpha
             style = (if (large) LedgerType.name else LedgerType.name.copy(fontSize = 26.sp, lineHeight = 30.sp)).capped(),
             maxLines = 1,
         )
-        if (subtitleAlpha > 0.01f) {
-            // The family's short accent rule under the name, as on the covers (docs/family-look.md).
-            Spacer(Modifier.height(6.dp))
-            AccentRule(Modifier.width(28.dp).graphicsLayer { alpha = subtitleAlpha }, strong = true)
-        }
     }
 }
 
@@ -453,7 +457,7 @@ fun TextTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
                             .width(28.dp)
                             .height(2.dp)
                             // The current tab is underlined in the accent.
-                            .background(if (on) MaterialTheme.colorScheme.secondary else Color.Transparent),
+                            .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent),
                     )
                 }
             }
@@ -473,7 +477,7 @@ fun HoldButton(text: String, onTap: () -> Unit, onHeld: (() -> Unit)?, modifier:
     val fill = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val buzz = rememberBuzz()
-    val shape = RoundedCornerShape(26.dp)
+    val shape = MaterialTheme.shapes.medium
     val ink = MaterialTheme.colorScheme.onBackground
     val outline = MaterialTheme.colorScheme.outline
     val held by rememberUpdatedState(onHeld)

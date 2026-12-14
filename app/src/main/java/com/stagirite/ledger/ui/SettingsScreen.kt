@@ -123,6 +123,7 @@ fun SettingsScreen(
             coverAtStart = settings.coverAtStart,
             goals = store.goals,
             onMode = { settings.updateTheme(it); redrawWidgets() },
+            onTone = { settings.updatePalette(it.name); redrawWidgets() },
             onCoverAtStart = settings::updateCoverAtStart,
             onWidgetTransparency = settings::updateWidgetTransparency,
             onBack = { appearance = false },
@@ -160,16 +161,16 @@ fun SettingsScreen(
             LedgerCard(onClick = { appearance = true }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Theme, cover and widgets", style = MaterialTheme.typography.titleMedium)
+                        Text("Theme, accent, cover and widgets", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "${if (settings.theme == com.stagirite.ledger.data.ThemeMode.System) "Follows the phone" else settings.theme.label} \u00B7 widgets ${settings.widgetTransparency} % see-through",
+                            "${if (settings.theme == com.stagirite.ledger.data.ThemeMode.System) "Follows the phone" else settings.theme.label} \u00B7 ${Tone.of(settings.palette).label} \u00B7 widgets ${settings.widgetTransparency} % see-through",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Box(
-                        Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                        Modifier.size(16.dp).clip(MaterialTheme.shapes.extraSmall).background(MaterialTheme.colorScheme.primary)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.extraSmall),
                     ) {}
                     Spacer(Modifier.width(Space.s))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -279,7 +280,7 @@ private fun SyncSection(sync: SyncManager, lock: AppLock) {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         Spacer(Modifier.height(16.dp))
-        OutlinedButton(
+        OutlinedButton(shape = MaterialTheme.shapes.medium, 
             onClick = connect,
             enabled = !sync.busy,
         ) { Text("Connect Google account") }
@@ -309,9 +310,9 @@ private fun SyncSection(sync: SyncManager, lock: AppLock) {
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state == SyncState.NeedsSignIn) {
-            OutlinedButton(onClick = connect, enabled = !sync.busy) { Text("Sign in") }
+            OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = connect, enabled = !sync.busy) { Text("Sign in") }
         } else {
-            OutlinedButton(onClick = { sync.requestSync() }, enabled = !sync.busy) { Text("Sync now") }
+            OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = { sync.requestSync() }, enabled = !sync.busy) { Text("Sync now") }
         }
         TextButton(onClick = { disconnecting = true }, enabled = !sync.busy) { Text("Disconnect") }
     }
@@ -562,7 +563,7 @@ private fun LockSection(settings: Settings, lock: AppLock) {
                 SegmentedButton(
                     selected = settings.lockDelay == delay,
                     onClick = { settings.updateLockDelay(delay) },
-                    shape = SegmentedButtonDefaults.itemShape(i, delays.size),
+                    shape = SegmentedButtonDefaults.itemShape(i, delays.size, MaterialTheme.shapes.medium),
                     icon = {},
                     colors = ledgerSegmentColors(),
                 ) { Text(delay.label, maxLines = 1) }
@@ -652,7 +653,7 @@ private fun PrivateTitlesSection(ui: PrivateTitlesUi) {
     )
     Spacer(Modifier.height(12.dp))
     if (!ui.hasPin) {
-        OutlinedButton(onClick = ui.onSetUp) { Text("Set a PIN") }
+        OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = ui.onSetUp) { Text("Set a PIN") }
     } else {
         SettingRow(
             title = "PIN",
@@ -714,9 +715,9 @@ private fun AboutSection(onShowGuide: () -> Unit) {
     )
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        OutlinedButton(onClick = onShowGuide) { Text("Show the guide") }
+        OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = onShowGuide) { Text("Show the guide") }
         // Google Play asks that the policy can be read from inside the app, not only the store.
-        OutlinedButton(onClick = {
+        OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = {
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))) }
         }) { Text("Privacy policy") }
     }
@@ -736,9 +737,8 @@ private fun AboutSection(onShowGuide: () -> Unit) {
     )
     Spacer(Modifier.height(8.dp))
     Note(
-        "Text is set in Inter, \u00A9 2016 The Inter Project Authors, and EB Garamond, \u00A9 2017 The EB " +
-            "Garamond Project Authors; icons are drawn with Noto Emoji, \u00A9 2013, 2022 Google. All three " +
-            "are under the SIL Open Font License 1.1.",
+        "Text is set in Geist and Geist Mono, \u00A9 2023 Vercel, in collaboration with basement.studio; icons are drawn " +
+            "with Noto Emoji, \u00A9 2013, 2022 Google. All are under the SIL Open Font License 1.1.",
     )
     TextButton(onClick = { showingLicence = true }) { Text("Read the font licence") }
     if (version.isNotEmpty()) Note("Version $version")

@@ -170,7 +170,7 @@ fun GuideScreen(onDone: () -> Unit, onCreate: ((GoalDraft) -> Unit)? = null) {
                     )
                 }
             }
-            Button(
+            Button(shape = MaterialTheme.shapes.medium, 
                 onClick = { if (last) finish() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) {

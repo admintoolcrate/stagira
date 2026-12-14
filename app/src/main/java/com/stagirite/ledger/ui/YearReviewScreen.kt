@@ -132,7 +132,7 @@ internal fun YearReviewPage(goals: List<Goal>, today: LocalDate, onDismiss: () -
                         onChange = { showNames = it },
                     )
                     Spacer(Modifier.height(Space.m))
-                    Button(
+                    Button(shape = MaterialTheme.shapes.medium, 
                         onClick = {
                             sharing = true
                             scope.launch {
@@ -161,13 +161,14 @@ internal fun YearReviewPage(goals: List<Goal>, today: LocalDate, onDismiss: () -
 
 @Composable
 internal fun YearCard(review: YearReview, showNames: Boolean, inProgress: Boolean) {
-    // The website's dusk panel: the same card in light and dark, so a shared image always looks right.
-    val ink = OnDusk
-    val faint = OnDusk.copy(alpha = 0.7f)
+    // White on true black, like the opening cover: the same card in light and dark, so a shared image
+    // always looks right.
+    val ink = CardInk
+    val faint = CardMuted
     Column(
         Modifier
             .fillMaxWidth()
-            .background(Cloth, RoundedCornerShape(28.dp))
+            .background(CardGround, RoundedCornerShape(20.dp))
             .padding(horizontal = 28.dp, vertical = 32.dp),
     ) {
         Text(
@@ -176,7 +177,7 @@ internal fun YearCard(review: YearReview, showNames: Boolean, inProgress: Boolea
             color = faint,
         )
         Spacer(Modifier.height(Space.l))
-        Text("${review.daysAllKept}", style = LedgerType.hero.copy(fontSize = 80.sp, lineHeight = 84.sp), color = ink)
+        Text("${review.daysAllKept}", style = LedgerType.hero.copy(fontSize = 64.sp, lineHeight = 64.sp), color = ink)
         Text(
             if (review.lines.size > 1) "days kept, with nothing slipped" else if (review.daysAllKept == 1L) "day kept" else "days kept",
             style = MaterialTheme.typography.labelLarge,
@@ -194,7 +195,7 @@ internal fun YearCard(review: YearReview, showNames: Boolean, inProgress: Boolea
             if (review.urges > 0) DuskFigure("${review.urges}", "urges resisted")
         }
         Spacer(Modifier.height(Space.m))
-        HorizontalDivider(color = OnDusk.copy(alpha = 0.22f))
+        HorizontalDivider(color = CardLine)
         Spacer(Modifier.height(Space.m))
         review.lines.take(CARD_GOALS).forEachIndexed { i, line ->
             CardGoalRow(line, i, showNames, ink, faint)
@@ -216,14 +217,20 @@ internal fun YearCard(review: YearReview, showNames: Boolean, inProgress: Boolea
     }
 }
 
-/** A figure on the year card, with its label beneath; milestones in gold. */
+/** A figure on the year card, in mono, with its label beneath. */
 @Composable
-private fun DuskFigure(value: String, label: String, gold: Boolean = false) {
+private fun DuskFigure(value: String, label: String, @Suppress("UNUSED_PARAMETER") gold: Boolean = false) {
     Column(Modifier.padding(vertical = 10.dp)) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, color = if (gold) DuskGold else OnDusk)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = OnDusk.copy(alpha = 0.7f))
+        Text(value, style = LedgerType.figure.copy(fontSize = 24.sp, lineHeight = 28.sp), color = CardInk)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = CardMuted)
     }
 }
+
+/** The year card's colours: white on true black, whatever the theme. */
+private val CardGround = Color(0xFF000000)
+private val CardInk = Color(0xFFEDEDED)
+private val CardMuted = Color(0xFF8A8A8A)
+private val CardLine = Color(0xFF363636)
 
 @Composable
 private fun CardGoalRow(line: YearGoalLine, index: Int, showNames: Boolean, ink: Color, faint: Color) {
