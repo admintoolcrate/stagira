@@ -114,16 +114,19 @@ A minimal Android app (**Stagira** on your home screen) that does one thing: nam
 - **App lock** keeps the ledger behind your fingerprint, face or screen lock; while it's on, the
   app is also blanked in recent apps.
 - **Hide in recent apps** blanks the app in the app switcher and blocks screenshots.
-- The daily reminder's notification is generic ("A moment for your ledger."), so nothing about
-  your goals appears on the lock screen.
-- Android auto-backup is turned off, so nothing is copied off the device unless you turn sync on.
+- The daily reminder's notification is generic ("Anything to log? If not, today counts as
+  kept."). It names a goal only for a milestone that day, never a private goal, and never with the
+  app lock on. Goal reminders, which you set for one goal, name it (its cover name if private) unless
+  the app lock is on.
+- Android auto-backup is turned off, so nothing is copied off the device unless you turn sync on
+  or choose a backup file.
 
 ### What protects what (and what doesn't)
 
 | Threat | Protection |
 |---|---|
 | Someone picks up your unlocked phone | App lock (fingerprint / face / screen lock); private titles behind a PIN; recents preview hidden |
-| Someone sees the lock screen or widget | The reminder names a goal only for a milestone, and never a private goal or with the app lock on; widgets show cover names, or only "Locked" with the app lock on |
+| Someone sees the lock screen or widget | The daily reminder names a goal only for a milestone, and never a private goal or with the app lock on; a goal reminder shows that goal's cover name, and no name with the app lock on; widgets show cover names, or only "Locked" with the app lock on |
 | Google, or anyone who reads your Drive data | Sync passphrase: AES-256-GCM, PBKDF2-SHA256 (210,000 rounds); only ciphertext is uploaded |
 | A synced file is replaced with an unencrypted one | Sync stops and asks before ever uploading unencrypted |
 | Guessing the private-titles PIN in the app | 5 free tries, then waits that double from 30 s up to an hour; new PINs need 6+ digits |
