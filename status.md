@@ -37,12 +37,17 @@ corners, a black opening cover and year card, the store screenshots (dark first)
 feature graphic redrawn. The store listing text changed too (see Store listing).
 `documentation/design.md` says where each part lives.
 
-## Native ledger under review
+## Native ledger on main (#42)
 
 - Based on the website opening in #40. The list, goal page and calendar day detail now show
   dated tallies alongside the existing run counts. Replaying today’s mark is optional.
 - Debug build and lint passed with no errors. All 109 unit and Compose tests passed, including
   the count comparisons. Reviewed the list and goal at normal and double text size.
+- Follow-up on `feature/ledger-replay-verification` fixes a hold gesture that could keep
+  using the old Vibration setting. The regression test records a slip, note and reminder,
+  reloads the goal, checks the displayed counts and exercises touch and accessibility replay.
+  It checks the saved goal and reminder time again after replay. All 110 tests passed,
+  as did the debug build and lint (zero errors).
 - Before release, try the hold and TalkBack action on a phone with large text, check the
   vibration preference and confirm reminders still arrive on scheduled days.
 

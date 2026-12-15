@@ -71,7 +71,8 @@ internal fun Tallies(window: LedgerWindow, replay: Boolean = false) {
     val accent = MaterialTheme.colorScheme.primary
     val stroke = remember(window) { Animatable(1f) }
     val scope = rememberCoroutineScope()
-    val buzz = rememberBuzz()
+    // The pointer handler outlives recomposition when only Vibration changes.
+    val buzz by rememberUpdatedState(rememberBuzz())
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val groups = window.dates.size / 5
         val columns = (maxWidth / 32.dp).toInt().coerceIn(1, groups)
