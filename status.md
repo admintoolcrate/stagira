@@ -20,10 +20,10 @@ Last updated: 15 December 2026.
 
 ## Latest version
 
-- **3.22** (release run started 15 Dec from a chat): the new family look (PR 34), the hardening
-  since 3.21 (PRs 27 to 31) and the settled design questions. Check it reached Internal testing,
-  then promote it to Closed testing. Upload the new-look store screenshots and paste the store
-  listing changes (see Store listing).
+- **3.22, version code 1107** (build run 107, 15 Dec): on Internal testing. The new family look
+  (PR 34), the hardening since 3.21 (PRs 27 to 31) and the settled design questions. Promote it
+  to Closed testing. Upload the new-look store screenshots and paste the store listing changes
+  (see Store listing).
 - 3.21, version code 1090: the review against the old family look (wine and gold), now replaced.
 - The design language is shared by Stagira, Lyceum, Telos, Kairos and Galene. Its shared files
   come from `admintoolcrate/toolcrate-family` (see CLAUDE.md).
