@@ -3,6 +3,22 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 15 December 2026: the open design questions, decided
+
+The four questions from 9 December, answered with the suggestions made then:
+
+- **Geist in widgets** (was Garamond): kept. Counts and passages stay drawn as tinted bitmaps so
+  the widgets match the app. Recorded as a deliberate departure in design.md; making it the
+  family's rule would be a change in toolcrate-family.
+- **Emoji goal icons:** kept. They are the person's own marks for their goals, in monochrome,
+  not decoration.
+- **The year card:** no longer a question. The new look made it white on true black, with no cloth.
+- **Settings in cards:** the new family look allows a card that groups several rows, so the
+  groups stay. The Appearance section was a card holding one row; it is now a plain row with a
+  hairline under it.
+
+No open design questions remain.
+
 ## 14 December 2026: the new family look, "precise and quiet"
 
 Checked: every screen in the review and store screenshots (light, dark, the Sage and Slate

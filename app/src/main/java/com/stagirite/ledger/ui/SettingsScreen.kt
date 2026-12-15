@@ -158,13 +158,20 @@ fun SettingsScreen(
             Spacer(Modifier.height(Space.xxl))
             SectionHeading("Appearance")
             val tone = Tone.of(settings.palette)
-            LedgerCard(onClick = { appearance = true }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            // One row, so no card (docs/family-look.md: a card only groups several rows).
+            Column {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClickLabel = "Open Appearance") { appearance = true }
+                        .padding(horizontal = Space.xs, vertical = Space.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f)) {
                         Text("Theme, accent, cover and widgets", style = MaterialTheme.typography.titleMedium)
                         Text(
                             "${if (settings.theme == com.stagirite.ledger.data.ThemeMode.System) "Follows the phone" else settings.theme.label} \u00B7 ${Tone.of(settings.palette).label} \u00B7 widgets ${settings.widgetTransparency} % see-through",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -175,6 +182,7 @@ fun SettingsScreen(
                     Spacer(Modifier.width(Space.s))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
 
             Section("Personalise", group = "Your ledger") { PersonaliseSection(settings) }

@@ -62,13 +62,17 @@ below).
 
 ## Known departures
 
-Kept on purpose, or waiting for a decision. Each is listed in [reviews.md](reviews.md) when found.
+Decided on 15 December 2026 (see [reviews.md](reviews.md)); each is a choice, not an oversight.
 
 - **Geist in widgets.** The family look says widgets use the system sans, because Glance can't
   load fonts. Stagira draws its counts and passages in Geist Mono and Geist as tinted bitmaps
   instead, so the widget matches the app. Text size follows the widget, not the system font size.
+  Kept. To make it the family's rule rather than Stagira's exception, it would be changed in
+  toolcrate-family's `family-look.md`, not here.
 - **Emoji goal icons.** Goals carry an emoji icon, drawn in monochrome Noto Emoji so it stays
   black and white. The family look's "no emoji" is about decoration; these are the person's own
-  marks for their goals. Open question: keep, or replace with drawn marks.
-- **Settings cards.** Settings groups its rows in cards under each section name; the family look
-  describes rows divided by hairlines. Both use the same tokens.
+  marks for their goals, chosen by them. Kept.
+
+Settled by the new look and no longer departures: the year card (now white on true black, with
+no cloth) and Settings in cards (the family look allows a card that groups several rows; the one
+single-row card, Appearance, is now a plain row).

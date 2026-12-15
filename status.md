@@ -5,7 +5,7 @@ working chat so a new chat can pick up from here. Read `CLAUDE.md` and `docs/fam
 first, and `documentation/` for how the app and website are built; update this file before you
 finish.
 
-Last updated: 14 December 2026.
+Last updated: 15 December 2026.
 
 ## The app
 
@@ -32,7 +32,7 @@ Last updated: 14 December 2026.
   chat pushes updates to branch `claude/intelligent-bohr-hgyu1x`. Merge it into `main` when it
   has new commits, before any UI, widget, store-graphic or website work.
 
-## The new look (branch `claude/new-look-stagira`, not merged yet)
+## The new look (merged into main, PR 34; not released yet)
 
 The family's "precise and quiet" look, 14 December: black and white with an Accent choice
 (Mono · Slate · Sage · Dusk · Tide) in Settings → Appearance, Geist and Geist Mono instead of
@@ -88,11 +88,12 @@ drafts and history merges since superseded by toolcrate-family; check before del
   About, the family's row type and privacy wording.
 - Store screenshots redrawn on 9 Dec for 3.21 (the + button and title lines). **Upload all 7 to
   Play**, replacing the old ones. The website's first slide caption no longer promises a passage.
-- Open questions for the owner, in `documentation/reviews.md`: emoji goal icons, Garamond in
-  widgets, the year card on the cloth, Settings in cards.
+- The four design questions were decided on 15 Dec (`documentation/reviews.md`): Geist bitmaps
+  in widgets and emoji goal icons kept as deliberate departures; the year card and Settings cards
+  settled by the new look (Appearance's lone card became a plain row).
 - `documentation/` started: app, screens, design, website, building, reviews. Keep it current.
 - Next ideas: check the screens on a tablet and at the largest font size; answer the open
-  questions; a widget review screenshot (widgets aren't drawn by the screenshot tests yet).
+  questions (done 15 Dec); a widget review screenshot (widgets aren't drawn by the screenshot tests yet).
 
 ## Building and releasing
 
