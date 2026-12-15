@@ -82,7 +82,7 @@ class StoreScreenshots {
     private val privacy = Samples.privacy
 
     @Test
-    fun s1_goals() = shoot("1-goals", "Count the days you keep.", dark = true) {
+    fun s1_goals() = shoot("1-goals", "Good days count themselves.", dark = true) {
         GoalListScreen(
             goals, today, SnackbarHostState(), privacy, emptyList(), SortOrder.Added,
             onSort = {}, onOpen = {}, onAdd = {}, onQuickSlip = { _, _ -> }, onQuickUrge = {},

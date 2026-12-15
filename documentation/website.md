@@ -9,7 +9,7 @@ layout, stylesheet and script.
 
 | Page | File | What is on it |
 |---|---|---|
-| Home | `docs/index.html` | The opening (a mono line naming the app, the tagline as the heading, a few sentences, one button, a line of facts), the app's screens in a phone drawn as a thin outline, then How it works, a passage on a cloth band, What it does, Privacy, Questions, The family |
+| Home | `docs/index.html` | The ledger opening (`<section class="opening ledger">`, from `docs/family-look.md`, "The website openings"): a huge count, the tagline "Good days count themselves." with the lede, a "Strike a day" button and the facts line, and a year of tallies that the button adds to, in the browser only (nothing is sent or stored). Then The app (the store screenshots in a phone, capped at 300 px wide), How it works, a passage, What it does, Privacy, Questions, The family. The words come from toolcrate-family's `design/copy.md` |
 | Privacy policy | `docs/play-store/privacy-policy.md`, served at `/privacy/` | What the app keeps, what leaves the phone, and how to delete your data (old addresses redirect) |
 | Support us | `docs/support.html`, `/support/` | The Ko-fi page, embedded |
 | Not found | `docs/404.html` | A plain way back home |
@@ -32,7 +32,7 @@ A change to any of these goes to all five repositories together.
 ## Configuration (`docs/_config.yml`)
 
 `title`, `tagline`, `url`, `description`, `repo`, `footer_blurb`, `og_alt`, `credits`, `kofi`,
-the app's `cloth` and `foil`, `theme_key`, and `family` (name, url, mark and one line for each of
+`accent` (the site's home accent: `mono`), the old `cloth` and `foil` (unused), `theme_key`, and `family` (name, url, mark and one line for each of
 the five apps, used by the footer and The family). `exclude` keeps working files out of the
 site: `play-store/RELEASE.md`, `data-safety.md`, `store-listing.md`, `production-access.md`,
 `family-look.md` and `intents.md`.

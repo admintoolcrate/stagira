@@ -210,7 +210,7 @@ internal fun YearCard(review: YearReview, showNames: Boolean, inProgress: Boolea
         }
         Spacer(Modifier.height(Space.xl))
         Text(
-            "Count the days you keep · stagira.toolcrate.cc",
+            "Good days count themselves · stagira.toolcrate.cc",
             style = MaterialTheme.typography.bodySmall,
             color = faint,
         )

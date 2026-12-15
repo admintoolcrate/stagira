@@ -441,7 +441,7 @@ private fun EmptyState(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "Something to stop, or something to keep doing. Tap + to add it, and the ledger counts the days.",
+            "Something to stop, or something to keep doing. Tap + and name it. Stagira does the counting.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

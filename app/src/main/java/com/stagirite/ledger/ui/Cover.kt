@@ -187,7 +187,7 @@ fun isLauncherStart(intent: android.content.Intent?, savedInstanceState: android
 /** Stagira: a tally. */
 val StagiraIdentity = Identity(
     name = "Stagira",
-    tagline = "Count the days you keep.",
+    tagline = "Good days count themselves.",
     mark = com.stagirite.ledger.R.drawable.ic_launcher_foreground,
     markSpan = 36f,
 )
