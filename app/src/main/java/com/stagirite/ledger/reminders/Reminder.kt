@@ -122,6 +122,7 @@ object Reminder {
      */
     fun showGoal(context: Context, id: String) {
         val app = context.applicationContext as LedgerApplication
+        if (!app.ready) return
         val goal = app.store.find(id)
         if (goal == null) {
             setGoal(context, app.settings, id, null)
@@ -242,6 +243,7 @@ object Reminder {
      */
     private fun dailyText(context: Context): String {
         val app = context.applicationContext as LedgerApplication
+        if (!app.ready) return "Anything to log? If not, today counts as kept."
         val today = LocalDate.now()
         val reached = app.store.goals.filter { Milestones.isMilestone(it.daysKept(today), it.currentStart) }
         return when {

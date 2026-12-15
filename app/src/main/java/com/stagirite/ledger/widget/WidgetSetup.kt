@@ -81,6 +81,7 @@ class WidgetSetup : FragmentActivity() {
         setResult(if (isGoal) Activity.RESULT_CANCELED else Activity.RESULT_OK, result)
 
         val app = application as LedgerApplication
+        if (!app.ready) { finish(); return }
         goalId = WidgetGoals.goalFor(this, appWidgetId)
         lifecycleScope.launch {
             runCatching {

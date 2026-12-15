@@ -65,6 +65,10 @@ class QuoteWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as LedgerApplication
+        if (!app.ready) {
+            provideContent { NotReady() }
+            return
+        }
         provideContent {
             val c = palette(app.settings.widgetTransparency, Tone.of(app.settings.palette), app.settings.theme)
             Column(widgetRoot(c).clickable(actionStartActivity<MainActivity>())) {

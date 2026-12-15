@@ -126,7 +126,11 @@ are checked and nothing is returned without the person's tap.
 
 - `CrashLog` writes a crash's error and stack trace (no goal data) to a file; the next launch
   offers to send it as a bug report. A crash while opening shows `CrashScreen` with the trace and
-  a Try again, instead of crashing again (safe mode, since 3.17).
+  a Try again, instead of crashing again (safe mode, since 3.17). If the ledger or settings
+  couldn't be loaded at all, everything that runs without the main screen checks
+  `LedgerApplication.ready` first: the widgets show "Needs opening", reminders stay generic or
+  skip, the widget's Resisted +1 and widget setup do nothing, so only opening the app (and its
+  crash page) is left.
 - Help & feedback opens a pre-filled GitHub issue or an email; optional device details are shown
   before sending.
 - Release builds keep line numbers (`-dontobfuscate`), so traces are readable.
