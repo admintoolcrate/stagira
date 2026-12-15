@@ -62,7 +62,7 @@ class GoalStore(context: Context) {
     fun updateAll(change: (Goal) -> Goal?) {
         var any = false
         all.indices.forEach { i ->
-            change(all[i])?.let { all[i] = it.copy(updatedAt = System.currentTimeMillis()); any = true }
+            change(all[i])?.let { all[i] = it.detailsChanged(System.currentTimeMillis()); any = true }
         }
         if (any) changed()
     }
@@ -78,13 +78,13 @@ class GoalStore(context: Context) {
 
     /** Replaces a private goal's sealed contents (real title, note, slip notes). */
     fun setSealed(id: String, sealed: String) =
-        replace(id) { it.copy(sealed = sealed, updatedAt = System.currentTimeMillis()) }
+        replace(id) { it.copy(sealed = sealed).detailsChanged(System.currentTimeMillis()) }
 
     fun setArchived(id: String, archived: Boolean) =
-        replace(id) { it.copy(archived = archived, updatedAt = System.currentTimeMillis()) }
+        replace(id) { it.copy(archived = archived).detailsChanged(System.currentTimeMillis()) }
 
     fun setTarget(id: String, target: Long?) =
-        replace(id) { it.copy(target = target, updatedAt = System.currentTimeMillis()) }
+        replace(id) { it.copy(target = target).detailsChanged(System.currentTimeMillis()) }
 
     fun moveCurrentStart(id: String, day: LocalDate) =
         replace(id) { it.moveCurrentStart(day, System.currentTimeMillis()) }

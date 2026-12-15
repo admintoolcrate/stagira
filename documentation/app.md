@@ -39,9 +39,16 @@ sync.
 - **Rest days and slips:** only days a goal is due count towards days kept. A slip logged before
   the schedule changed can sit on what is now a rest day: it still shows as a slip, but it isn't
   taken off the days kept (`missedBetween` in `Stats.kt`), so no count goes below zero.
-- **Import and merges:** an import, like a sync, merges goal by goal: the newer version of each
-  goal wins, and on a tie a deletion wins. An older export never undoes newer work or brings
-  back a goal deleted since; the import then says that nothing new came in.
+- **Import and merges:** an import, like a sync, merges entry by entry (`mergeGoal`). Each goal
+  keeps `stamps`, when each part last changed: its details (`d`: title, start, note, icon, kind,
+  seal, target, archive, schedule), and each slip day, urge day and note day (`s`, `u`, `n` and the
+  epoch day). For each part the newer change wins, so a slip logged on one phone and an urge or a
+  rename on another both survive. A part without a stamp counts as changed at `stampBase`; a
+  ledger saved before stamps (format 2, or by an older version) takes its `updatedAt` there, so it
+  merges as it used to. A deleted goal against a live one is still whole: the newer wins, and on
+  a tie the deletion. An older export never undoes newer work or brings back a goal deleted
+  since; the import then says that nothing new came in. Two urges logged for the same day on two
+  phones before a sync count as one.
 - **Runs:** the current run starts at the latest slip, or at `since`. Finished runs (`Streak`)
   are the spans between slips. `daysKept` counts whole days, so the starting day is 0.
 - **Milestones** (`Milestones` in `Goal.kt`): close together at first (1, 2, 3, 5, 7 … 100 days),
@@ -68,8 +75,8 @@ sync.
 
 `SyncManager` keeps the ledger in step with one file, `ledger.json`, in the Drive **app data
 folder** (scope `drive.appdata`: the app sees nothing else in Drive, and the folder is hidden).
-A sync downloads the remote copy, merges goal by goal (`mergeGoals`: the newest `updatedAt` wins,
-a deletion wins a tie) and uploads the result if it differs. It runs on opening and leaving the
+A sync downloads the remote copy, merges it entry by entry (`mergeGoals`, see Import and merges
+above) and uploads the result if it differs. It runs on opening and leaving the
 app, a couple of seconds after a change, and on Sync now.
 
 With a passphrase, the file is an `Envelope`: AES-256-GCM under a PBKDF2-SHA256 key (210,000
