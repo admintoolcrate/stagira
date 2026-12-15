@@ -73,6 +73,10 @@ class GoalWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as LedgerApplication
+        if (!app.ready) {
+            provideContent { NotReady() }
+            return
+        }
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val choose = Intent(context, WidgetSetup::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -121,6 +125,10 @@ class OverviewWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as LedgerApplication
+        if (!app.ready) {
+            provideContent { NotReady() }
+            return
+        }
         provideContent {
             val colours = palette(app.settings.widgetTransparency, Tone.of(app.settings.palette), app.settings.theme)
             val locked = app.settings.widgetsLocked

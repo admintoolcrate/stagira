@@ -31,6 +31,13 @@ class LedgerApplication : Application() {
     var startupError: String? = null
         private set
 
+    /**
+     * Whether the ledger and settings are loaded. Widgets, reminders and other entry points that
+     * run without the main screen check this, so a failed start shows the crash page when the app
+     * is opened instead of crashing again in the background.
+     */
+    val ready: Boolean get() = startupError == null && ::store.isInitialized && ::settings.isInitialized
+
     override fun onCreate() {
         super.onCreate()
         CrashLog.install(this)

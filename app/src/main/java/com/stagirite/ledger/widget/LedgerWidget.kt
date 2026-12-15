@@ -123,6 +123,10 @@ class LedgerWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as LedgerApplication
+        if (!app.ready) {
+            provideContent { NotReady() }
+            return
+        }
         // Everything is read inside the content, so a redraw (or any change to the ledger while
         // the widget is live) shows the current state rather than what was true when it started.
         provideContent {
@@ -275,6 +279,15 @@ internal fun Count(goal: Goal, days: Long, size: Float, c: Palette) {
     SerifText(if (fresh) "Today" else "$days", if (fresh) size * 0.6f else size, c.ink)
 }
 
+/** Shown if the app couldn't start: opening it shows what went wrong. Needs nothing loaded. */
+@Composable
+internal fun NotReady() {
+    val c = palette(0)
+    Column(widgetRoot(c).clickable(actionStartActivity<MainActivity>())) {
+        Message("Needs opening", "Tap to open Stagira.", c)
+    }
+}
+
 @Composable
 internal fun ColumnScope.Message(title: String, body: String, c: Palette) {
     Header(c)
@@ -387,6 +400,7 @@ class ResistUrgeAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val id = parameters[UrgeGoal] ?: return
         val app = context.applicationContext as LedgerApplication
+        if (!app.ready) return
         withContext(Dispatchers.Main) { app.store.resistUrge(id, LocalDate.now()) }
     }
 }
