@@ -20,19 +20,15 @@ Last updated: 15 December 2026.
 
 ## Latest version
 
-- **3.21, version code 1090** (build run 90, 9 Dec): uploaded to Internal testing. Promote it to
-  Closed testing.
-- 3.19 and 3.20 brought in the ToolCrate family look, from the "Visual Style" chat:
-  - wine cloth `#2C1418` and gold foil `#DDB46C` only (wine by day, gold at night);
-  - Theme Light / Dark (the accent picker and widget styles are gone);
-  - a widget transparency slider, with widget setup only choosing the goal;
-  - the wine cover band at the top of the goal list, and "Cover on opening" under Appearance;
-  - a softer dark mode.
-- The design language is shared by Stagira, Lyceum, Telos, Kairos and Galene. The "Visual Style"
-  chat pushes updates to branch `claude/intelligent-bohr-hgyu1x`. Merge it into `main` when it
-  has new commits, before any UI, widget, store-graphic or website work.
+- **3.22** (release run started 15 Dec from a chat): the new family look (PR 34), the hardening
+  since 3.21 (PRs 27 to 31) and the settled design questions. Check it reached Internal testing,
+  then promote it to Closed testing. Upload the new-look store screenshots and paste the store
+  listing changes (see Store listing).
+- 3.21, version code 1090: the review against the old family look (wine and gold), now replaced.
+- The design language is shared by Stagira, Lyceum, Telos, Kairos and Galene. Its shared files
+  come from `admintoolcrate/toolcrate-family` (see CLAUDE.md).
 
-## The new look (merged into main, PR 34; not released yet)
+## The new look (in 3.22)
 
 The family's "precise and quiet" look, 14 December: black and white with an Accent choice
 (Mono · Slate · Sage · Dusk · Tide) in Settings → Appearance, Geist and Geist Mono instead of
@@ -41,7 +37,7 @@ corners, a black opening cover and year card, the store screenshots (dark first)
 feature graphic redrawn. The store listing text changed too (see Store listing).
 `documentation/design.md` says where each part lives.
 
-## Since 3.21 (on main, not released yet)
+## Since 3.21 (in 3.22)
 
 Hardening for the production release, 14 December (PRs 27 to 31). No visual design changes: the
 family look is being reworked in toolcrate-family, so colours, fonts and layout wait for that.
@@ -57,8 +53,7 @@ family look is being reworked in toolcrate-family, so colours, fonts and layout 
   cleanly (PR 30).
 - CI runs Android lint and fails on errors; two lint errors fixed; unused widget drawables gone;
   README and RELEASE.md corrected (PR 31).
-- These were merged with `[skip ci]`, so no beta release was published for them. The next
-  release run (bump `versionName` to 3.22 first) carries them.
+- These were merged with `[skip ci]`; 3.22 carries them.
 
 Only a phone can confirm (Stagira hasn't been tested on one yet):
 
