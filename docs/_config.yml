@@ -4,8 +4,8 @@ tagline: The Habit Ledger
 url: "https://stagira.toolcrate.cc"
 description: A quiet habit tracker for Android.
 repo: "https://github.com/admintoolcrate/Stagira"
-footer_blurb: Count the days you keep. Free, private, no ads, no accounts.
-og_alt: "Stagira: Count the days you keep. A habit tracker for Android."
+footer_blurb: Good days count themselves. Free, private, no ads, no account.
+og_alt: "Stagira: Good days count themselves. A habit tracker for Android."
 credits: "Quotations from Aristotle, <i>Nicomachean Ethics</i>, tr. H. Rackham, via the Perseus Digital Library (CC BY-SA 4.0)."
 # Keeps the old privacy-policy address working (see redirect_from in the policy).
 plugins:
@@ -29,7 +29,9 @@ defaults:
 # Set to the Ko-fi page to show a link in the footer.
 kofi: "https://ko-fi.com/toolcratetips"
 # Remembers the light/dark choice made with the toggle.
-# The app's cover colours (docs/family-look.md): the accent is the cloth by day, the foil at night.
+# The site's home accent (docs/family-look.md, "Each app's own"): Stagira's is Mono.
+accent: mono
+# The old cover colours, no longer used by the shared site.
 cloth: "#2C1418"
 foil: "#DDB46C"
 theme_key: stagira-theme
@@ -38,20 +40,20 @@ family:
   - name: Stagira
     url: "https://stagira.toolcrate.cc"
     mark: stagira
-    line: A habit tracker. Count the days you keep.
+    line: A habit tracker. Good days count themselves.
   - name: Lyceum
     url: "https://lyceum.toolcrate.cc"
     mark: lyceum
-    line: A daily journal. One quiet page a day.
+    line: A journal that asks one question a day.
   - name: Telos
     url: "https://telos.toolcrate.cc"
     mark: telos
-    line: Tasks and goals. Tasks with a reason.
+    line: The to-do list that remembers why.
   - name: Kairos
     url: "https://kairos.toolcrate.cc"
     mark: kairos
-    line: Calm tools for urges and panic.
+    line: Urge and panic help, from the lock screen.
   - name: Galene
     url: "https://galene.toolcrate.cc"
     mark: galene
-    line: A noise machine for focus and sleep.
+    line: Noise that never loops.

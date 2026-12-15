@@ -786,10 +786,10 @@ private fun PersonaliseSection(settings: Settings) {
 
 /** The other four ToolCrate apps (docs/family-look.md, docs/_config.yml), each with its mark and one line. */
 private val family = listOf(
-    Triple("Lyceum", "A daily journal. One quiet page a day.", R.drawable.ic_family_lyceum) to "https://lyceum.toolcrate.cc",
-    Triple("Telos", "Tasks and goals. Tasks with a reason.", R.drawable.ic_family_telos) to "https://telos.toolcrate.cc",
-    Triple("Kairos", "Calm tools for urges and panic.", R.drawable.ic_family_kairos) to "https://kairos.toolcrate.cc",
-    Triple("Galene", "A noise machine for focus and sleep.", R.drawable.ic_family_galene) to "https://galene.toolcrate.cc",
+    Triple("Lyceum", "A journal that asks one question a day.", R.drawable.ic_family_lyceum) to "https://lyceum.toolcrate.cc",
+    Triple("Telos", "The to-do list that remembers why.", R.drawable.ic_family_telos) to "https://telos.toolcrate.cc",
+    Triple("Kairos", "Urge and panic help, from the lock screen.", R.drawable.ic_family_kairos) to "https://kairos.toolcrate.cc",
+    Triple("Galene", "Noise that never loops.", R.drawable.ic_family_galene) to "https://galene.toolcrate.cc",
 )
 
 @Composable

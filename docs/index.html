@@ -1,21 +1,31 @@
 ---
 title: Stagira
 body_class: home
-description: Stagira is a quiet habit tracker for Android. Pick something to give up, or something good to do each day, and it keeps count. Free, private, no ads, no account.
+description: Stagira is a habit tracker for Android where good days count themselves. Name something to stop, or something good to do; you only log a slip. Free, private, no ads, no account.
 ---
-<section class="hero">
-  <div class="hero-copy">
-    <p class="kicker">Stagira, a habit tracker for Android</p>
-    <h1>Count the days you keep.</h1>
-    <p class="lede">Pick something to give up, or something good to do each day. Stagira keeps count; you only log a slip.</p>
-    <p class="get">
-      <span class="btn btn-solid" aria-disabled="true">Coming soon to Google Play</span>
-      <a href="https://github.com/admintoolcrate/Stagira/releases">Or try the test version</a>
-    </p>
-    <p class="facts">Free, with no ads and no account. Works offline. Android 8.0 and later.</p>
+<section class="opening ledger">
+  <div class="ledger-count">
+    <span class="count">214</span>
+    <p class="kicker">days kept, and counting</p>
   </div>
+  <div class="ledger-copy">
+    <p class="kicker">stagira, a habit tracker for android</p>
+    <h1>Good days count themselves.</h1>
+    <p class="lede">Name something to stop, or something good to do. No daily check-in: the days add up on their own, and a slip takes two taps.</p>
+    <p class="get">
+      <button class="btn btn-solid" id="strike" type="button">Strike a day</button>
+      <a href="https://github.com/admintoolcrate/Stagira/releases">Try the test version</a>
+    </p>
+    <p class="facts">Free. No ads, no account. Private names behind a PIN. Android 8.0 and later.</p>
+  </div>
+  <div class="year" data-days="214"></div>
+  <p class="year-meta"><span>one year in fives</span><span data-of-year></span></p>
+</section>
 
-  <div class="demo" aria-roledescription="carousel" aria-label="The app's screens">
+<section class="part" aria-labelledby="screens-h">
+  <h2 id="screens-h">The app</h2>
+  <div class="part-body">
+  <div class="demo" style="max-width: 300px" aria-roledescription="carousel" aria-label="The app&rsquo;s screens">
     <div class="phone">
       <div class="screen">
         <div class="slides" id="slides" tabindex="0" aria-live="polite">
@@ -54,6 +64,7 @@ description: Stagira is a quiet habit tracker for Android. Pick something to giv
     </div>
     <p class="caption"><em id="caption-name">Goals</em><span id="caption-desc">Each goal with its count and the days to its next milestone.</span></p>
   </div>
+  </div>
 </section>
 
 <section class="part" aria-labelledby="how">
@@ -80,9 +91,9 @@ description: Stagira is a quiet habit tracker for Android. Pick something to giv
   <dl class="list part-body">
     <div><dt>Vices and virtues</dt><dd>Give something up, cut down, or build a good habit, every day or just on the weekdays you choose.</dd></div>
     <div><dt>Milestones, years ahead</dt><dd>Often at first, then on the anniversaries, each with a passage from Aristotle.</dd></div>
-    <div><dt>Calendars and stats</dt><dd>Month and year views for every goal.</dd></div>
+    <div><dt>Are your runs getting longer?</dt><dd>Month and year views, and the gaps between slips, answer it at a glance.</dd></div>
     <div><dt>A weekly review</dt><dd>This week next to last week.</dd></div>
-    <div><dt>Urges resisted</dt><dd>Log one with a tap. It never counts against you.</dd></div>
+    <div><dt>Count the near misses</dt><dd>Felt the urge and didn&rsquo;t act? One tap logs it. It only ever counts for you.</dd></div>
     <div><dt>Home-screen widgets</dt><dd>One goal, your week, your whole ledger, or a new passage from Aristotle each day.</dd></div>
     <div><dt>Your year, in one card</dt><dd>The year so far, to keep or share. Private goals are never named.</dd></div>
     <div><dt>Light or dark</dt><dd>Black and white, with a quiet accent if you want one.</dd></div>
