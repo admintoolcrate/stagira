@@ -37,6 +37,17 @@ corners, a black opening cover and year card, the store screenshots (dark first)
 feature graphic redrawn. The store listing text changed too (see Store listing).
 `documentation/design.md` says where each part lives.
 
+## Since 3.22 (on main, not released yet)
+
+- Widgets, reminders and widget setup no longer crash in the background if the app failed to
+  start; widgets say "Needs opening" (PR 37).
+- Tests for the ledger on the phone: restarts, a damaged save, deletes, five years of history.
+  CI caches Robolectric's runtime after its download failed once (PR 38).
+- Known limit of sync, not changed: the newer copy of a goal wins whole. If the same goal is
+  changed on two phones before they sync (a slip on one, an urge on the other), the older change
+  is lost; a phone with a wrong clock can also win. Fixing it needs per-entry timestamps in the
+  ledger format, so it waits for a decision.
+
 ## Since 3.21 (in 3.22)
 
 Hardening for the production release, 14 December (PRs 27 to 31). No visual design changes: the
