@@ -279,7 +279,6 @@ internal fun Count(goal: Goal, days: Long, size: Float, c: Palette) {
     SerifText(if (fresh) "Today" else "$days", if (fresh) size * 0.6f else size, c.ink)
 }
 
-@Composable
 /** Shown if the app couldn't start: opening it shows what went wrong. Needs nothing loaded. */
 @Composable
 internal fun NotReady() {
