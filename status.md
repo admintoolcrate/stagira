@@ -57,10 +57,10 @@ feature graphic redrawn. The store listing text changed too (see Store listing).
   start; widgets say "Needs opening" (PR 37).
 - Tests for the ledger on the phone: restarts, a damaged save, deletes, five years of history.
   CI caches Robolectric's runtime after its download failed once (PR 38).
-- Known limit of sync, not changed: the newer copy of a goal wins whole. If the same goal is
-  changed on two phones before they sync (a slip on one, an urge on the other), the older change
-  is lost; a phone with a wrong clock can also win. Fixing it needs per-entry timestamps in the
-  ledger format, so it waits for a decision.
+- Sync and import merge entry by entry (ledger format 3, with `stamps`): a slip on one phone and
+  an urge or rename on another both survive. Older versions still read the format and merge as
+  before. Left as is: two urges for the same day on two phones count as one, and a phone with a
+  wrong clock can win an entry.
 
 ## Since 3.21 (in 3.22)
 

@@ -48,8 +48,9 @@ enum class GoalKind(
  * current count, past runs, stats, the calendar) is worked out from those, so a
  * slip can be recorded or removed for any past day.
  *
- * [updatedAt] and [deleted] exist for sync: the newest edit of a goal wins, and
- * deletions are kept as tombstones so they spread to other devices.
+ * [updatedAt], [stamps] and [deleted] exist for sync: copies of a goal merge entry by entry
+ * (each slip, urge count and note, and the goal's details), the newest change to each winning,
+ * and deletions are kept as tombstones so they spread to other devices.
  */
 data class Goal(
     val id: String,
@@ -86,7 +87,20 @@ data class Goal(
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
     val deleted: Boolean = false,
+    /**
+     * When each part last changed, for merging: [DETAILS], or [slipKey], [urgeKey] or [noteKey]
+     * of a day. A part with no stamp counts as changed at [stampBase].
+     */
+    val stamps: Map<String, Long> = emptyMap(),
+    /** When parts without a stamp of their own last changed: for a ledger saved before stamps, its [updatedAt]. */
+    val stampBase: Long = 0,
 ) {
+    /** When [key] last changed. */
+    fun stampOf(key: String): Long = stamps[key] ?: stampBase
+
+    /** Marks [keys] as changed [now]. */
+    private fun touched(now: Long, vararg keys: String): Map<String, Long> = stamps + keys.map { it to now }
+
     /** The day the current run began: the latest slip, or [since]. */
     val currentStart: LocalDate get() = slips.lastOrNull() ?: since
 
@@ -121,13 +135,14 @@ data class Goal(
 
     /** Logs one more urge resisted on [day]. */
     fun resistUrge(day: LocalDate, now: Long): Goal =
-        if (day.isBefore(since)) this else copy(urges = urges + (day to urgesOn(day) + 1), updatedAt = now)
+        if (day.isBefore(since)) this
+        else copy(urges = urges + (day to urgesOn(day) + 1), updatedAt = now, stamps = touched(now, urgeKey(day)))
 
     /** Takes one urge back off [day] (for Undo). */
     fun unresistUrge(day: LocalDate, now: Long): Goal {
         val n = urgesOn(day)
         if (n == 0) return this
-        return copy(urges = if (n == 1) urges - day else urges + (day to n - 1), updatedAt = now)
+        return copy(urges = if (n == 1) urges - day else urges + (day to n - 1), updatedAt = now, stamps = touched(now, urgeKey(day)))
     }
 
     fun isSlip(day: LocalDate): Boolean = slips.binarySearch(day) >= 0
@@ -136,11 +151,12 @@ data class Goal(
     fun recordSlip(day: LocalDate, now: Long): Goal {
         // A rest day can't be missed.
         if (day.isBefore(since) || isSlip(day) || !isScheduled(day)) return this
-        return copy(slips = (slips + day).sorted(), updatedAt = now)
+        return copy(slips = (slips + day).sorted(), updatedAt = now, stamps = touched(now, slipKey(day)))
     }
 
     fun removeSlip(day: LocalDate, now: Long): Goal =
-        if (!isSlip(day)) this else copy(slips = slips - day, notes = notes - day, updatedAt = now)
+        if (!isSlip(day)) this
+        else copy(slips = slips - day, notes = notes - day, updatedAt = now, stamps = touched(now, slipKey(day), noteKey(day)))
 
     /** Sets or (with blank [text]) clears the note on the slip on [day]. */
     fun withNote(day: LocalDate, text: String, now: Long): Goal {
@@ -148,7 +164,7 @@ data class Goal(
         if (!isSlip(day) || isPrivate) return this
         val trimmed = text.trim()
         val updated = if (trimmed.isEmpty()) notes - day else notes + (day to trimmed)
-        return if (updated == notes) this else copy(notes = updated, updatedAt = now)
+        return if (updated == notes) this else copy(notes = updated, updatedAt = now, stamps = touched(now, noteKey(day)))
     }
 
     /**
@@ -163,13 +179,17 @@ data class Goal(
      * date; otherwise the latest slip moves to [day].
      */
     fun moveCurrentStart(day: LocalDate, now: Long): Goal {
-        if (slips.isEmpty()) return if (day == since) this else copy(since = day, updatedAt = now)
+        if (slips.isEmpty()) return if (day == since) this else copy(since = day, updatedAt = now, stamps = touched(now, DETAILS))
         val earliest = currentStartEarliest!!
         val moved = maxOf(day, earliest)
         if (moved == slips.last()) return this
         val note = notes[slips.last()]
         val movedNotes = (notes - slips.last()).let { if (note != null) it + (moved to note) else it }
-        return copy(slips = slips.dropLast(1) + moved, notes = movedNotes, updatedAt = now)
+        val from = slips.last()
+        return copy(
+            slips = slips.dropLast(1) + moved, notes = movedNotes, updatedAt = now,
+            stamps = touched(now, slipKey(from), noteKey(from), slipKey(moved), noteKey(moved)),
+        )
     }
 
     /** [since] can't move past the first slip. */
@@ -184,6 +204,24 @@ data class Goal(
         target: Long? = this.target,
         notes: Map<LocalDate, String> = this.notes,
         schedule: Set<DayOfWeek> = this.schedule,
+    ): Goal {
+        val keptNotes = if (sealed != null) emptyMap() else notes.filterKeys { it in slips }
+        val changedNotes = (this.notes.keys + keptNotes.keys).filter { this.notes[it] != keptNotes[it] }.map(::noteKey)
+        return edited(title, since, reason, now, icon, kind, sealed, target, keptNotes, schedule)
+            .copy(stamps = touched(now, DETAILS, *changedNotes.toTypedArray()))
+    }
+
+    private fun edited(
+        title: String,
+        since: LocalDate,
+        reason: String,
+        now: Long,
+        icon: String,
+        kind: GoalKind?,
+        sealed: String?,
+        target: Long?,
+        notes: Map<LocalDate, String>,
+        schedule: Set<DayOfWeek>,
     ): Goal = copy(
         title = title.trim(),
         since = slips.firstOrNull()?.let { minOf(it, since) } ?: since,
@@ -193,7 +231,7 @@ data class Goal(
         sealed = sealed,
         target = target?.takeIf { it > 0 },
         // Sealed goals keep their notes inside the seal.
-        notes = if (sealed != null) emptyMap() else notes.filterKeys { it in slips },
+        notes = notes,
         // Every day is the same as no schedule.
         schedule = if (schedule.size == 7) emptySet() else schedule,
         updatedAt = now,
@@ -202,22 +240,92 @@ data class Goal(
     fun tombstone(now: Long): Goal = copy(
         title = "", slips = emptyList(), reason = "", icon = "", kind = null, sealed = null,
         target = null, archived = false, notes = emptyMap(), urges = emptyMap(), schedule = emptySet(),
-        deleted = true, updatedAt = now,
+        deleted = true, updatedAt = now, stamps = emptyMap(), stampBase = now,
     )
+
+    /** Marks the goal's details (title, start, note, icon, kind, seal, target, archive, schedule) as changed. */
+    fun detailsChanged(now: Long): Goal = copy(updatedAt = now, stamps = touched(now, DETAILS))
 
     /** Progress towards [target], 0..1, or null with no target. */
     fun targetProgress(today: LocalDate): Float? =
         target?.let { (daysKept(today).toFloat() / it).coerceIn(0f, 1f) }
 }
 
+/** The stamp key for a goal's details: everything but its slips, urges and slip notes. */
+const val DETAILS = "d"
+fun slipKey(day: LocalDate) = "s${day.toEpochDay()}"
+fun urgeKey(day: LocalDate) = "u${day.toEpochDay()}"
+fun noteKey(day: LocalDate) = "n${day.toEpochDay()}"
+
 /**
- * Combines two copies of the ledger. For each goal the most recently changed
- * version wins; on a tie a deletion wins, so a delete is never undone by accident.
+ * Combines two copies of the ledger, goal by goal. A deleted goal against a live one: the more
+ * recently changed wins, and on a tie the deletion, so a delete is never undone by accident.
+ * Two live copies of a goal merge entry by entry ([mergeGoal]), so a slip logged on one phone
+ * and an urge on another both survive.
  */
 fun mergeGoals(a: List<Goal>, b: List<Goal>): List<Goal> =
     (a + b).groupBy { it.id }
-        .map { (_, versions) -> versions.maxWith(compareBy<Goal>({ it.updatedAt }, { it.deleted })) }
+        .map { (_, versions) -> versions.reduce(::mergeGoal) }
         .sortedWith(compareBy({ it.createdAt }, { it.id }))
+
+/**
+ * Two copies of one goal. Each slip day, urge day and note day, and the details as a whole, comes
+ * from whichever copy changed it last; on an exact tie the choice doesn't depend on the order.
+ */
+fun mergeGoal(a: Goal, b: Goal): Goal {
+    if (a == b) return a
+    if (a.deleted || b.deleted) return maxOf(a, b, compareBy<Goal>({ it.updatedAt }, { it.deleted }, { LedgerCodec.encode(listOf(it)) }))
+    val base = maxOf(a.stampBase, b.stampBase)
+    val stamps = HashMap<String, Long>()
+    /** Which copy [key] comes from: true for [a]. Records the winning stamp. */
+    fun fromA(key: String, preferA: () -> Boolean): Boolean {
+        val sa = a.stampOf(key)
+        val sb = b.stampOf(key)
+        val pickA = if (sa != sb) sa > sb else preferA()
+        val won = if (pickA) sa else sb
+        if (won != base) stamps[key] = won
+        return pickA
+    }
+
+    val details = if (fromA(DETAILS) { detailsOrder.compare(a, b) >= 0 }) a else b
+
+    val slipDays = (a.slips + b.slips + (a.stamps.keys + b.stamps.keys).daysOf('s')).toSortedSet()
+    val slips = slipDays.filter { d ->
+        if (fromA(slipKey(d)) { a.isSlip(d) }) a.isSlip(d) else b.isSlip(d)
+    }
+    val urgeDays = a.urges.keys + b.urges.keys + (a.stamps.keys + b.stamps.keys).daysOf('u')
+    val urges = urgeDays.mapNotNull { d ->
+        val n = if (fromA(urgeKey(d)) { a.urgesOn(d) >= b.urgesOn(d) }) a.urgesOn(d) else b.urgesOn(d)
+        if (n > 0) d to n else null
+    }.toMap()
+    val noteDays = a.notes.keys + b.notes.keys + (a.stamps.keys + b.stamps.keys).daysOf('n')
+    val notes = noteDays.mapNotNull { d ->
+        val pickA = fromA(noteKey(d)) { (a.notes[d] ?: "") >= (b.notes[d] ?: "") }
+        (if (pickA) a.notes[d] else b.notes[d])?.let { d to it }
+    }.toMap()
+
+    // A private goal's notes live in its seal; and notes belong to slips that are still there.
+    val keptNotes = if (details.sealed != null) emptyMap() else notes.filterKeys { it in slips }
+    return details.copy(
+        since = slips.firstOrNull()?.let { minOf(it, details.since) } ?: details.since,
+        slips = slips,
+        urges = urges,
+        notes = keptNotes,
+        createdAt = minOf(a.createdAt, b.createdAt),
+        updatedAt = maxOf(a.updatedAt, b.updatedAt),
+        stamps = stamps,
+        stampBase = base,
+    )
+}
+
+private fun Set<String>.daysOf(kind: Char): List<LocalDate> =
+    mapNotNull { k -> if (k.firstOrNull() == kind) k.drop(1).toLongOrNull()?.let(LocalDate::ofEpochDay) else null }
+
+/** For an exact tie between two copies' details: any fixed order will do. */
+private val detailsOrder = compareBy<Goal>(
+    { it.title }, { it.since }, { it.reason }, { it.icon }, { it.kind?.name ?: "" }, { it.sealed ?: "" },
+    { it.target ?: 0 }, { it.archived }, { it.schedule.sumOf { d -> 1 shl d.value } },
+)
 
 /**
  * Milestones: close together at first, when each day is hardest (1, 2, 3, 5, 7,

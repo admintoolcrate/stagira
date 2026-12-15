@@ -149,9 +149,10 @@ Limits worth knowing:
 All your devices need this version or later: the ledger format changed to store slip dates
 (older data is converted automatically).
 
-Every goal carries a last-changed time. On sync the app downloads the copy in Drive, keeps the newer
-version of each goal, and uploads the result. Deletions are synced as tombstones so they don't come
-back. Sync runs when you open or leave the app, a couple of seconds after any change, and on
+Every part of a goal carries a last-changed time: its name and settings, and each slip, urge count
+and note. On sync the app downloads the copy in Drive, keeps the newer version of each part, and
+uploads the result, so changes made to the same goal on two phones both survive. Deletions are
+synced as tombstones so they don't come back. Sync runs when you open or leave the app, a couple of seconds after any change, and on
 **Settings → Sync now**.
 
 ## Quotations

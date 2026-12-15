@@ -7,7 +7,8 @@ import java.time.LocalDate
 
 /** The ledger's JSON format, used for local storage, sync and export alike. */
 object LedgerCodec {
-    private const val VERSION = 2
+    /** 3 adds per-entry change times ("stamps"); older readers ignore them. */
+    private const val VERSION = 3
 
     fun encode(goals: List<Goal>): String {
         val array = JSONArray()
@@ -32,12 +33,14 @@ object LedgerCodec {
                     .put("created", g.createdAt)
                     .put("updated", g.updatedAt)
                     .put("deleted", g.deleted)
+                    .put("stamps", JSONObject().also { o -> g.stamps.toSortedMap().forEach { (k, t) -> o.put(k, t) } })
+                    .put("stampBase", g.stampBase)
             )
         }
         return JSONObject().put("version", VERSION).put("goals", array).toString()
     }
 
-    /** Reads version 1 or 2. Throws [org.json.JSONException] if [text] isn't a ledger. */
+    /** Reads versions 1 to 3. Throws [org.json.JSONException] if [text] isn't a ledger. */
     fun decode(text: String): List<Goal> {
         val array = JSONObject(text).getJSONArray("goals")
         return (0 until array.length()).map { i ->
@@ -76,6 +79,11 @@ object LedgerCodec {
                 createdAt = o.optLong("created"),
                 updatedAt = o.optLong("updated"),
                 deleted = o.optBoolean("deleted"),
+                stamps = o.optJSONObject("stamps")?.let { st ->
+                    st.keys().asSequence().mapNotNull { k -> st.optLong(k, -1).takeIf { it >= 0 }?.let { k to it } }.toMap()
+                } ?: emptyMap(),
+                // Saved before stamps (or by an older version): every part counts as changed when the goal last was.
+                stampBase = if (o.has("stamps")) o.optLong("stampBase") else o.optLong("updated"),
             )
         }
     }
