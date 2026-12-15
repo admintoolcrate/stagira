@@ -44,6 +44,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
+      # Robolectric fetches its Android runtime from Maven Central the first time a test needs it;
+      # keep it between runs so a slow or failed download doesn't fail the tests.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts') }}
+          restore-keys: robolectric-
       - name: Verify Aristotle quotations against the source text
         run: python3 tools/verify_quotes.py
       - name: Unit tests, lint and debug APK
