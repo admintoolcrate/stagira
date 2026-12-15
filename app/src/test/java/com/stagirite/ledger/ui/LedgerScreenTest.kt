@@ -3,6 +3,15 @@ package com.stagirite.ledger.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.SemanticsActions
+import com.stagirite.ledger.data.GoalStore
+import com.stagirite.ledger.data.Settings
+import com.stagirite.ledger.reminders.Reminder
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -55,7 +64,7 @@ class LedgerScreenTest {
         }
         compose.onNodeWithContentDescription(run).assertExists()
         compose.onNodeWithText("Hold to replay today’s tally").performSemanticsAction(
-            androidx.compose.ui.semantics.SemanticsActions.OnClick
+            SemanticsActions.OnClick
         )
         compose.onNodeWithText("Last 365 days: ${goal.stats(today).daysKept} kept", substring = true).assertExists()
         compose.onNodeWithContentDescription(run).assertExists()
@@ -76,5 +85,51 @@ class LedgerScreenTest {
         val kept = goal.scheduledDaysBetween(from, rest) - goal.missedBetween(from, rest)
         compose.onNodeWithText("Last 25 days: $kept kept", substring = true).assertExists()
         compose.onNodeWithText("Remove").assertDoesNotExist()
+    }
+
+    @Test fun replayUsesCurrentVibrationSettingAndPreservesSavedLedger() {
+        val context = compose.activity
+        val store = GoalStore(context)
+        store.add("Read", today.minusDays(12))
+        val id = store.goals.single().id
+        store.recordSlip(id, today.minusDays(7))
+        store.setNote(id, today.minusDays(7), "Away")
+        Reminder.setGoal(context, Settings(context), id, 480)
+        val saved = GoalStore(context).goals.single()
+        val enabled = mutableStateOf(true)
+        val pulses = mutableListOf<HapticFeedbackType>()
+        val feedback = object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                pulses.add(hapticFeedbackType)
+            }
+        }
+        compose.setContent {
+            CompositionLocalProvider(
+                LocalHapticFeedback provides feedback,
+                LocalUiPrefs provides UiPrefs(haptics = enabled.value),
+            ) {
+                LedgerTheme(false) {
+                    GoalDetailScreen(saved, saved.title, today, Samples.privacy,
+                        onBack = {}, onEdit = {}, onSlip = { store.recordSlip(id, it) },
+                        onRemoveSlip = { store.removeSlip(id, it) }, onMoveStart = {}, onArchive = {}, onDelete = {})
+                }
+            }
+        }
+        val replay = compose.onNodeWithText("Hold to replay today’s tally").performScrollTo()
+        replay.performTouchInput { click() }
+        compose.runOnIdle { assertEquals(0, pulses.size) }
+        replay.performTouchInput { longClick() }
+        compose.runOnIdle {
+            assertEquals(listOf(HapticFeedbackType.LongPress), pulses)
+            enabled.value = false
+        }
+        compose.waitForIdle()
+        replay.performTouchInput { longClick() }
+        replay.performSemanticsAction(SemanticsActions.OnClick)
+        compose.runOnIdle { assertEquals(1, pulses.size) }
+        compose.onNodeWithContentDescription("Current run: ${saved.daysKept(today)} days").assertExists()
+        compose.onNodeWithText("Last 365 days: ${saved.stats(today).daysKept} kept", substring = true).assertExists()
+        assertEquals(saved, GoalStore(context).goals.single())
+        assertEquals(480, Settings(context).goalReminders[id])
     }
 }
