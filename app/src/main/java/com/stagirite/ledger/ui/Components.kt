@@ -1,9 +1,10 @@
 package com.stagirite.ledger.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.geometry.CornerRadius
 import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 
 import androidx.compose.animation.core.Animatable
@@ -23,17 +24,10 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.launch
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -41,13 +35,10 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Column
@@ -60,35 +51,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.EmojiSupportMatch
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.TextUnit
 import com.stagirite.ledger.R
@@ -165,29 +148,6 @@ fun SectionHeading(title: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** Retired with the accent lines (docs/family-look.md, "Tally ticks, not accent lines"): draws nothing. */
-@Composable
-fun AccentRule(@Suppress("UNUSED_PARAMETER") modifier: Modifier = Modifier, @Suppress("UNUSED_PARAMETER") strong: Boolean = false) = Unit
-
-/** No rule under a screen's title any more: its size and weight carry it. Draws nothing. */
-@Composable
-fun TitleRule() = Unit
-
-/** A number that rolls up or down to its new value. */
-@Composable
-fun RollingNumber(value: Long, style: TextStyle, modifier: Modifier = Modifier) {
-    AnimatedContent(
-        targetState = value,
-        transitionSpec = {
-            val up = targetState > initialState
-            (slideInVertically(tween(300)) { if (up) it / 2 else -it / 2 } + fadeIn(tween(300))) togetherWith
-                (slideOutVertically(tween(300)) { if (up) -it / 2 else it / 2 } + fadeOut(tween(200)))
-        },
-        label = "count",
-        modifier = modifier,
-    ) { n -> Text("$n", style = style) }
-}
-
 /** A soft panel with a hairline edge, like the website's cards, that groups related content. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -219,37 +179,6 @@ fun LedgerCard(
         Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = color, border = edge) {
             Column(Modifier.padding(padding), content = content)
         }
-    }
-}
-
-/** A thin ring filling clockwise from the top, with [content] in the middle. */
-@Composable
-fun ProgressRing(
-    progress: Float,
-    modifier: Modifier = Modifier,
-    stroke: Dp = 4.dp,
-    /** What a screen reader says for the ring and what's in it. */
-    description: String? = null,
-    content: @Composable () -> Unit,
-) {
-    val track = LocalOff.current
-    val ink = MaterialTheme.colorScheme.primary
-    // Eases to its new value, e.g. after a slip or as a day ticks over.
-    val shown by animateFloatAsState(progress, animationSpec = tween(700), label = "ring")
-    Box(
-        modifier.then(if (description != null) Modifier.clearAndSetSemantics { contentDescription = description } else Modifier),
-        contentAlignment = Alignment.Center,
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = stroke.toPx()
-            val inset = w / 2
-            val arcSize = Size(size.width - w, size.height - w)
-            drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(w))
-            if (shown > 0f) {
-                drawArc(ink, -90f, 360f * shown, false, Offset(inset, inset), arcSize, style = Stroke(w, cap = StrokeCap.Round))
-            }
-        }
-        content()
     }
 }
 
@@ -413,24 +342,6 @@ fun PinDialog(
 fun scheduleText(days: Set<java.time.DayOfWeek>): String =
     java.time.DayOfWeek.entries.filter { it in days }
         .joinToString(" \u00B7 ") { it.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault()) }
-
-/** The line under the name. */
-const val APP_SUBTITLE = "The Habit Ledger"
-
-/**
- * The name set as a wordmark: "Stagira", with the subtitle in small spaced
- * capitals beneath. [subtitleAlpha] lets a collapsing bar fade the subtitle out.
- */
-@Composable
-fun Wordmark(modifier: Modifier = Modifier, large: Boolean = true, subtitleAlpha: Float = 1f) {
-    Column(modifier) {
-        Text(
-            "Stagira",
-            style = (if (large) LedgerType.name else LedgerType.name.copy(fontSize = 26.sp, lineHeight = 30.sp)).capped(),
-            maxLines = 1,
-        )
-    }
-}
 
 /** Text tabs with a short rule under the chosen one, over a hairline. */
 @Composable

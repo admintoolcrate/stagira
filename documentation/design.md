@@ -39,8 +39,7 @@ knowingly departs from it.
   `ThinProgress` uses it in Overview. The list and goal page use `ui/LedgerTallies.kt`.
   Complete groups cross the first four with the fifth. In incomplete groups the fifth
   stays upright so a missing day remains visible. `QuoteBlock` keeps
-  the 2 dp accent line beside a passage. There are no rules under titles or above section names
-  (`AccentRule` and `TitleRule` now draw nothing).
+  the 2 dp accent line beside a passage. There are no rules under titles or above section names.
 - Shapes: `LedgerShapes` is `Shapes(4, 8, 10, 14, 20)`; buttons have 10 dp corners, `LedgerCard`
   14 dp in the card colour with no outline, chips and calendar days 4 dp.
 - The navigation bar has no pill: the chosen item is ink with a 2 dp accent bar under its label.

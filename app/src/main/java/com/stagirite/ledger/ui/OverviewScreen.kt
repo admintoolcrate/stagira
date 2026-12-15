@@ -1,5 +1,7 @@
 package com.stagirite.ledger.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -23,10 +25,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import com.stagirite.ledger.data.weekReview
 import com.stagirite.ledger.data.defaultReviewYear
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -90,7 +90,6 @@ fun OverviewDashboard(
                     },
                     colors = plainTopBarColors(),
                 )
-                TitleRule()
             }
         },
         bottomBar = bottomBar,
