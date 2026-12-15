@@ -11,6 +11,9 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.stagirite.ledger.data.SortOrder
 import com.stagirite.ledger.ui.GoalDetailScreen
@@ -83,9 +86,18 @@ class ReviewScreenshots {
     @Test fun r7_list_dark() = list(true, "r7-list-dark")
     @Test fun r8_goal_dark() = goal(true, "r8-goal-dark")
 
+    @Test fun listLargeText() = list(false, "list-large")
+    @Test fun goalLargeText() = goal(false, "goal-large")
+
     private fun draw(name: String, dark: Boolean = false, screen: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
-        compose.setContent { LedgerTheme(dark) { screen() } }
+        compose.setContent {
+            val density = LocalDensity.current
+            val scale = if (name.endsWith("-large")) 2f else density.fontScale
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                LedgerTheme(dark) { screen() }
+            }
+        }
         compose.mainClock.advanceTimeBy(3_000)
         shadowOf(Looper.getMainLooper()).idle()
         val view = compose.activity.window.decorView

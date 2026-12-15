@@ -168,8 +168,13 @@ private fun DayCell(
                         onLongClickLabel = "See or undo what\u2019s logged",
                         onLongClick = onLongClick?.let { { it(day) } },
                     ) { onClick?.invoke(day) }
+                } else if (onLongClick != null && state == DayState.Rest) {
+                    Modifier.combinedClickable(
+                        onClickLabel = "See rest day",
+                        onLongClick = { onLongClick(day) },
+                        onClick = { onLongClick(day) },
+                    )
                 } else if (onLongClick != null && urges > 0) {
-                    // A rest day can still hold urges logged by mistake.
                     Modifier.combinedClickable(onLongClickLabel = "See or undo what\u2019s logged", onLongClick = { onLongClick(day) }) {}
                 } else {
                     Modifier
@@ -192,7 +197,8 @@ private fun DayCell(
         ) {
             Text(
                 if (state == DayState.Rest) "\u2013" else "${day.dayOfMonth}",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.capped(),
+                maxLines = 1,
                 color = when (state) {
                     DayState.Kept -> MaterialTheme.colorScheme.onSecondaryContainer
                     DayState.Slip -> ink

@@ -18,7 +18,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,6 +25,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -114,6 +115,7 @@ import com.stagirite.ledger.data.SortOrder
 import com.stagirite.ledger.data.Verdict
 import com.stagirite.ledger.data.goalTemplates
 import com.stagirite.ledger.data.Quotes
+import com.stagirite.ledger.data.DayState
 import com.stagirite.ledger.data.dayState
 import com.stagirite.ledger.data.describeSpan
 import com.stagirite.ledger.data.plural
@@ -213,7 +215,8 @@ fun GoalListScreen(
                     .pointerInput(Unit) { detectTapGestures(onLongPress = { onTitleLongPress() }) }
                     // Screen readers can't long-press a title, so offer it as an action.
                     .semantics { onLongClick(label = "Show or hide private titles") { onTitleLongPress(); true } },
-                meta = today.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).lowercase(),
+                meta = if (LocalDensity.current.fontScale > 1.3f) null else
+                    today.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).lowercase(),
             ) {
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")
@@ -286,7 +289,7 @@ fun GoalListScreen(
                 item(key = "date") {
                     // The screen's title, under the header row (which shows today's date).
                     Text(
-                        "Goals",
+                        "Ledger",
                         style = MaterialTheme.typography.displaySmall.capped(),
                         modifier = Modifier.padding(bottom = Space.l).semantics { heading() },
                     )
@@ -451,11 +454,12 @@ private fun EmptyState(modifier: Modifier = Modifier) {
     }
 }
 
-/** One goal as a line in the ledger: icon and name on the left, the count on the right. */
+/** One goal as a line in the ledger: name on the left, the count on the right. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LedgerRow(goal: Goal, today: LocalDate, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
-    val days = goal.daysKept(today)
+    val history = remember(goal, today) { LedgerWindow(goal, today, today, 25) }
+    val days = history.run
     val next = Milestones.next(days, goal.currentStart)
     val milestoneToday = Milestones.isMilestone(days, goal.currentStart)
     Column(modifier.fillMaxWidth()) {
@@ -473,68 +477,22 @@ private fun LedgerRow(goal: Goal, today: LocalDate, onClick: () -> Unit, onLongC
                 days == 0L -> "Day one is tomorrow"
                 else -> "${plural(next - days, "day")} to ${Milestones.name(next, goal.currentStart) ?: plural(next, "day")}"
             }
-            val count = when {
-                days == 0L && goal.slips.isEmpty() -> "started today"
-                days == 0L -> "0 days, trying again"
-                else -> "${plural(days, "day")} kept"
-            }
-            // TalkBack reads the row as one sentence, title first, rather than its pieces in layout order.
-            val spoken = "${goal.title}: $count. $status." +
+            val meta = listOfNotNull(
+                goal.kind?.label?.lowercase(),
+                "run since ${goal.currentStart.format(mediumDate)}",
+                if (goal.hasSchedule) scheduleText(goal.schedule) else null,
+            ).joinToString(" · ")
+            val spoken = "${goal.title}. Current run: ${plural(days, "day")}. $status. ${history.summary}." +
                 if (goal.hasSchedule) " Due on " + java.time.DayOfWeek.entries.filter { it in goal.schedule }
                     .joinToString(", ") { it.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault()) } + "." else ""
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
-            ) {
-                if (goal.icon.isNotEmpty()) {
-                    Box(Modifier.size(28.dp), contentAlignment = Alignment.CenterStart) { EmojiGlyph(goal.icon, 20.sp) }
-                    Spacer(Modifier.width(Space.m))
-                }
-                Column(Modifier.weight(1f)) {
-                    // Kept to what changes how to read the row; the progress verdict lives on the goal's page.
-                    if (goal.hasSchedule) {
-                        Text(
-                            scheduleText(goal.schedule),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 2.dp),
-                        )
-                    }
-                    Text(goal.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        status,
-                        style = MaterialTheme.typography.bodySmall,
-                        // Milestones get the one accent, the muted gold the website uses for them.
-                        color = if (milestoneToday) MaterialTheme.colorScheme.tertiary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                }
-                Spacer(Modifier.width(Space.l))
-                Column(horizontalAlignment = Alignment.End) {
-                    // A new goal's day zero reads as a start. After a slip it's an honest 0: the slip day
-                    // isn't kept, and day one is tomorrow.
-                    if (days == 0L && goal.slips.isEmpty()) {
-                        Text("Today", style = LedgerType.count.copy(fontSize = 26.sp, lineHeight = 40.sp).capped())
-                    } else {
-                        RollingNumber(days, LedgerType.count.capped())
-                    }
-                    Text(
-                        when (days) {
-                            0L -> if (goal.slips.isEmpty()) "started" else "trying again"
-                            1L -> "day"
-                            else -> "days"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            Column(Modifier.clearAndSetSemantics { contentDescription = spoken }) {
+                LedgerHeading(goal.title, days)
+                Text(meta, style = MaterialTheme.typography.bodySmall.copy(fontFamily = GeistMono))
+                Text(status, style = MaterialTheme.typography.bodySmall,
+                    color = if (milestoneToday) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(Space.s))
+                Tallies(history)
             }
-            Spacer(Modifier.height(Space.m))
-            // The sentence above already says how far there is to go.
-            val line = Modifier.clearAndSetSemantics {}
-            if (milestoneToday) ThinProgress(1f, line, gold = true)
-            else ThinProgress(goal.targetProgress(today) ?: Milestones.progress(days, goal.currentStart), line)
         }
     }
 }
@@ -789,41 +747,15 @@ fun GoalDetailScreen(
                 Modifier.fillMaxWidth().padding(top = Space.l),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (goal.icon.isNotEmpty() || goal.kind != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (goal.icon.isNotEmpty()) EmojiGlyph(goal.icon, 18.sp)
-                        if (goal.icon.isNotEmpty() && goal.kind != null) Spacer(Modifier.width(Space.s))
-                        KindLabel(goal.kind)
-                    }
+                KindLabel(goal.kind)
+                Column(
+                    Modifier.clearAndSetSemantics { contentDescription = "Current run: ${plural(days, "day")}" },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    RunNumber(days, true)
+                    Text(if (days == 1L) "day in this run" else "days in this run")
                 }
-                val countDescription = Modifier.semantics(mergeDescendants = true) {
-                    contentDescription = (
-                        when {
-                            days == 0L && goal.slips.isEmpty() -> "Started today · day one is tomorrow"
-                            days == 0L -> "0 days, trying again today, day one is tomorrow"
-                            else -> plural(days, "day")
-                        }
-                    ) + "; " +
-                        (goal.target?.let { "target ${plural(it, "day")}" } ?: "next milestone ${plural(next, "day")}")
-                }
-                if (days == 0L && goal.slips.isEmpty()) {
-                    // A new goal's first day reads as a beginning rather than a zero.
-                    Text("Today", style = LedgerType.hero.copy(fontSize = 64.sp, lineHeight = 96.sp).capped(), modifier = countDescription)
-                } else {
-                    RollingNumber(days, LedgerType.hero.capped(), countDescription)
-                }
-                Text(
-                    when (days) {
-                        0L -> if (goal.slips.isEmpty()) "you started" else "day one is tomorrow"
-                        1L -> "day"
-                        else -> "days"
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Tucked up under the figures, which carry the serif's deep descent room.
-                    modifier = Modifier.offset(y = (-10).dp),
-                )
-                Spacer(Modifier.height(Space.xl))
+                Spacer(Modifier.height(Space.s))
                 Text(
                     when {
                         Milestones.isMilestone(days, goal.currentStart) -> "Milestone reached today"
@@ -833,13 +765,15 @@ fun GoalDetailScreen(
                         days == 0L -> "Try again: day one is tomorrow"
                         else -> "${plural(next - days, "day")} to ${Milestones.name(next, goal.currentStart) ?: plural(next, "day")}"
                     },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GeistMono),
                     color = if (Milestones.isMilestone(days, goal.currentStart)) MaterialTheme.colorScheme.tertiary
                     else MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.height(Space.s))
-                if (Milestones.isMilestone(days, goal.currentStart)) ThinProgress(1f, Modifier.width(240.dp), gold = true)
-                else ThinProgress(goal.targetProgress(today) ?: Milestones.progress(days, goal.currentStart), Modifier.width(240.dp))
+                val year = remember(goal, today) { LedgerWindow(goal, today, today, 365) }
+                Text(year.summary, style = MaterialTheme.typography.bodySmall)
+                Text("Gaps show slips · dots show rest days", style = MaterialTheme.typography.bodySmall)
+                Tallies(year, replay = !goal.archived)
                 TextButton(onClick = { movingStart = true }) {
                     Text(
                         when {
@@ -858,9 +792,14 @@ fun GoalDetailScreen(
                     )
                 }
                 Spacer(Modifier.height(Space.m))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                    verticalArrangement = Arrangement.spacedBy(Space.s),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.2f) 1 else 2,
+                ) {
                     // A Virtue is assumed done, so there's nothing to log on a good day: only a slip.
-                    if (goal.kind != GoalKind.Virtue) Button(shape = MaterialTheme.shapes.medium, 
+                    if (goal.kind != GoalKind.Virtue) Button(shape = MaterialTheme.shapes.medium,
                         onClick = {
                             buzz()
                             onUrge()
@@ -873,7 +812,7 @@ fun GoalDetailScreen(
                                 if (r == SnackbarResult.ActionPerformed) onUndoUrge()
                             }
                         },
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                         // Narrower side padding, so "Resisted an urge" fits on a 360dp-wide phone.
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         // The soft tint: the good news shouldn't be the heaviest thing on the page.
@@ -881,14 +820,14 @@ fun GoalDetailScreen(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         ),
-                    ) { Text(goal.urgeLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    ) { Text(goal.urgeLabel) }
                     // Tap to choose the day; press and hold to log today without a dialog.
                     HoldButton(
                         text = "Log a $slipWord",
                         onTap = { slipSheet = true },
                         // Not for Virtues: a slip on one is usually noticed later, so the day is picked from the sheet.
                         onHeld = if (canSlipToday && goal.kind != GoalKind.Virtue) ({ logSlip(today) }) else null,
-                        modifier = Modifier.weight(1f).height(52.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     )
                 }
                 Spacer(Modifier.height(Space.s))
@@ -1065,10 +1004,16 @@ fun GoalDetailScreen(
             onDismissRequest = { heldDay = null },
             title = { Text(day.format(longDate)) },
             text = {
-                Column {
-                    if (!isSlip && urges == 0) {
-                        Text("Nothing logged on this day.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    val history = remember(goal, day, today) { LedgerWindow(goal, day, today, 25) }
+                    Text(when (history.dates.last()) {
+                        DayState.Kept -> "Kept automatically"
+                        DayState.Rest -> "Rest day"
+                        DayState.Slip -> if (goal.isScheduled(day)) "Run ended" else "Slip on a current rest day"
+                        else -> "Outside the ledger"
+                    })
+                    Tallies(history)
+                    Text(history.summary, style = MaterialTheme.typography.bodySmall)
                     if (isSlip) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${slipWord.capitalised()} logged", modifier = Modifier.weight(1f))

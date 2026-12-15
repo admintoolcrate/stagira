@@ -20,6 +20,8 @@ Your goals (names, notes, start dates, slips, urges resisted, schedules, targets
 settings) are stored on your device, in storage only this app can read. There is no Stagira
 account and no Stagira server, no analytics or tracking code, no ads and nothing to buy.
 
+The app draws tallies from your existing history on your device. Replaying a tally saves nothing.
+
 ## Optional sync with Google Drive
 
 If you turn on sync, the app saves a copy of your ledger to a hidden app-data folder in **your

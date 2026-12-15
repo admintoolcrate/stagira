@@ -24,8 +24,9 @@ the store, sync and private titles.
 
 - The header row (`AppHeader`) at the top: the mark and the name, today's date in mono, Settings
   and Sort on the right. Long-press the name to open private titles.
-- The title, "Goals", then one row per goal: icon, title (a private goal's cover name), the count
-  in Geist Mono, a row of ticks toward the next milestone or the target.
+- The Ledger joins each title (the cover name for a private goal) to its current run with
+  dotted leaders. At large text sizes the count can move below the title. Five groups show
+  the past 25 days. TalkBack reads the run, progress and recent totals together.
 - Tap a row for its page; long-press for Log a slip or Archive, each with Undo.
 - The floating + button: tap for a new goal; hold for Quick log (any goal's slip or urge
   resisted, a new goal, the weekly review). Also from the launcher icon's long-press shortcuts.
@@ -37,8 +38,13 @@ the store, sync and private titles.
 
 `GoalDetailScreen` in `GoalScreens.kt`.
 
-- The count large (`LedgerType.hero`), "since" with its date (tap to move the start), the next
+- The current run in Geist Mono up to 132 sp, "since" with its date (tap to move the start), the next
   milestone, and the goal's reason beside an accent line.
+- The last 365 dates end today. A kept day adds a stroke automatically, a slip leaves a gap,
+  and a rest day gets a dot. Hold to replay today’s stroke or activate it with TalkBack.
+  The replay only appears on a kept day for an active goal. It never writes to the ledger.
+- Hold a calendar date for its state and 25 days ending there. Tapping a rest day also
+  opens this detail. Existing removal actions remain available.
 - For a Vice: Resisted an urge (one tap, with Undo). For both: Log a slip (Today, Yesterday or
   another day), then Try again with a passage.
 - Tabs: **Calendar** (month view, and a year of twelve small months; tap a day to log or remove

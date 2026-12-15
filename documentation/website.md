@@ -15,7 +15,9 @@ layout, stylesheet and script.
 | Not found | `docs/404.html` | A plain way back home |
 
 The phone on the home page shows the store screenshots from `docs/play-store/screenshots/`; each
-slide has alt text and a caption that must match its picture.
+slide has alt text and a caption that must match its picture. The first two show the native
+ledger. The browser demo adds days to a sample count. In the app, holding only replays
+the existing stroke.
 
 ## Shared files (identical in all five sites)
 

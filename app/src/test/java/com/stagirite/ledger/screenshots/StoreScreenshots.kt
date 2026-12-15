@@ -84,7 +84,7 @@ class StoreScreenshots {
     @Test
     fun s1_goals() = shoot("1-goals", "Good days count themselves.", dark = true) {
         GoalListScreen(
-            goals, today, SnackbarHostState(), privacy, emptyList(), SortOrder.Added,
+            listOf(drink, Samples.read, Samples.walk), today, SnackbarHostState(), privacy, emptyList(), SortOrder.Added,
             onSort = {}, onOpen = {}, onAdd = {}, onQuickSlip = { _, _ -> }, onQuickUrge = {},
             onArchive = { _, _ -> }, onTitleLongPress = {}, onSettings = {}, onWeekly = {},
             bottomBar = { HomeNav(false) {} },

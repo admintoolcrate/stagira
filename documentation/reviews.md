@@ -3,6 +3,18 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 15 December 2026: ledger tallies
+
+Compared the 360 dp list and goal screenshots in light and dark with the website's
+five-stroke groups. The run is a count of whole days, while a tally shows a kept date.
+The goal page labels both. The hold replays today's stroke so a good day still needs no input.
+
+At double text size the name wrapped, the urge label was cut short and calendar dates
+lost their second digit. The header now makes room by hiding the date at large scales,
+the actions stack and calendar numerals fit their cells. The large-text review images
+cover both screens. The store list uses three goals so the floating button clears the counts.
+TalkBack speech and vibration still need a phone check.
+
 ## 15 December 2026: the open design questions, decided
 
 The four questions from 9 December, answered with the suggestions made then:
