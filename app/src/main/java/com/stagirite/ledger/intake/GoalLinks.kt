@@ -104,6 +104,7 @@ class PickGoalActivity : FragmentActivity() {
                             OutlinedButton(
                                 { app.lock.prompt(this@PickGoalActivity, "Unlock Stagira") { app.lock.unlock(); unlocked = true } },
                                 Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                                shape = MaterialTheme.shapes.medium,
                             ) { Text("Unlock") }
                         } else {
                             val goals = app.store.goals

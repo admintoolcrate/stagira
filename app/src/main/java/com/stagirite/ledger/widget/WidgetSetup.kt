@@ -156,7 +156,7 @@ class WidgetSetup : FragmentActivity() {
                             }
                         }
                         Spacer(Modifier.height(Space.m))
-                        Button(
+                        Button(shape = MaterialTheme.shapes.medium, 
                             onClick = { save(appWidgetId, provider, isGoal, result) },
                             enabled = !isGoal || (goalId != null && app.store.find(goalId!!) != null),
                             modifier = Modifier.fillMaxWidth().height(52.dp),

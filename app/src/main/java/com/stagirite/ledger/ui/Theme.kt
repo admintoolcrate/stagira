@@ -17,46 +17,45 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 import com.stagirite.ledger.R
 import androidx.compose.ui.unit.sp
 
-/** The handful of colours the app is drawn with, in one mode. */
+/** The handful of colours the app is drawn with, in one mode (docs/family-look.md, "Colour"). */
 data class Tokens(
     val page: Long, val card: Long, val tint: Long, val ink: Long, val muted: Long,
     val line: Long, val hairline: Long, val raised: Long, val high: Long, val lowest: Long,
-    /** The accent colour itself: progress lines, tabs, the chosen things. */
+    /** The accent: the main button, the chosen tab, switches that are on, filled ticks, a milestone. */
     val brand: Long = ink,
-    /** Text and icons on [brand]: the foil on the cloth, or the cloth on the foil. */
+    /** Text and icons on [brand]: always the page colour. */
     val onBrand: Long = page,
+    /** The empty ticks of a tick bar, an empty progress bar. */
+    val off: Long = hairline,
 )
 
 /**
- * Stagira's colours (docs/family-look.md), its cover's: wine cloth `#2C1418` and gold foil `#DDB46C`.
- * By day the accent is the cloth with gold on it; on true black, the gold with cloth on it. It fills the
- * main buttons and draws the progress lines, tabs, accent lines and the chosen things; the type
- * stays black or white. There is one, on purpose: the family keeps its choices few.
+ * The accent themes, the same five in every ToolCrate app (docs/family-look.md, "Accent themes"):
+ * black and white, with one quiet accent the person chooses. Mono, the ink itself, until they do.
  */
 enum class Tone(val label: String, val blurb: String, val light: Tokens, val dark: Tokens) {
-    Stagira(
-        "Wine and gold", "Wine by day, gold at night.",
-        white(brand = 0xFF2C1418, tint = 0xFFF3E5CC, onBrand = 0xFFDDB46C),
-        black(brand = 0xFFB9945B, tint = 0xFF2C1418, onBrand = 0xFF2C1418),
-    ),
+    Mono("Mono", "Black and white.", white(0xFF111111, 0xFFE7E7E7), black(0xFFEDEDED, 0xFF262626)),
+    Slate("Slate", "A quiet blue-grey.", white(0xFF3D5A73, 0xFFECEEF1), black(0xFF9FB3C6, 0xFF191D20)),
+    Sage("Sage", "A quiet green.", white(0xFF4C6A55, 0xFFEDF0EE), black(0xFFA5BFAB, 0xFF1A1F1B)),
+    Dusk("Dusk", "A quiet violet.", white(0xFF5A5675, 0xFFEEEEF1), black(0xFFB4B0CC, 0xFF1D1C21)),
+    Tide("Tide", "A quiet sea green.", white(0xFF2E6A6C, 0xFFEAF0F0), black(0xFF8EC3C2, 0xFF171F1F)),
     ;
 
     /** Black mode is the dark one; pages are always true black. */
     val black: Tokens get() = dark
 
     companion object {
-        val Default = Stagira
+        val Default = Mono
 
-        /** Older versions saved an accent by name; every name now gives Stagira's own colour. */
-        @Suppress("UNUSED_PARAMETER")
-        fun of(name: String?): Tone = Stagira
+        /** The saved name, or Mono: older names (Stagira's wine and gold, the old accents) give Mono. */
+        fun of(name: String?): Tone = entries.firstOrNull { it.name == name } ?: Default
     }
 }
 
@@ -66,9 +65,9 @@ internal fun colorsFor(tone: Tone, dark: Boolean, black: Boolean = false) = (if 
     base.copy(
         primary = c(t.brand), onPrimary = c(t.onBrand),
         primaryContainer = c(t.tint), onPrimaryContainer = c(t.ink),
-        // The accent: progress lines, tabs and the chosen things.
-        secondary = c(t.brand), onSecondary = c(t.onBrand),
-        // The soft tint for selected and kept, a quieter stand-in for solid ink.
+        // Material roles as the family sets them: secondary is the ink.
+        secondary = c(t.ink), onSecondary = c(t.page),
+        // The soft tint for selected and kept.
         secondaryContainer = c(t.tint), onSecondaryContainer = c(t.ink),
         // A milestone is the accent too: there is no third colour.
         tertiary = c(t.brand), onTertiary = c(t.onBrand),
@@ -77,43 +76,36 @@ internal fun colorsFor(tone: Tone, dark: Boolean, black: Boolean = false) = (if 
         surfaceVariant = c(t.raised), onSurfaceVariant = c(t.muted),
         surfaceContainerLowest = c(t.lowest), surfaceContainerLow = c(t.card),
         surfaceContainer = c(t.page), surfaceContainerHigh = c(t.high), surfaceContainerHighest = c(t.raised),
+        surfaceTint = c(t.page),
         outline = c(t.line), outlineVariant = c(t.hairline),
         // No alarm red (docs/family-look.md): errors are said in words, in ink.
-        error = c(t.ink), onError = c(t.page),
+        error = c(t.ink), onError = c(t.page), errorContainer = c(t.tint), onErrorContainer = c(t.ink),
     )
 }
 
-/** Stagira's cloth, as on its store graphics and website: a plain wine ground with gold, for the year card. */
-val Cloth = Color(0xFF2C1418)
-val OnDusk = Color(0xFFF3E4D8)
-val DuskGold = Color(0xFFDDB46C)
+/** The `off` colour of the theme being drawn: the empty ticks of a tick bar. */
+val LocalOff = androidx.compose.runtime.staticCompositionLocalOf { Color(0xFFEBEBEB) }
 
-/** Inter at one weight, picked from its variable weight axis. */
+/** Geist or Geist Mono at one weight, picked from the font's variable weight axis. */
 @OptIn(ExperimentalTextApi::class)
-private fun inter(weight: FontWeight) = Font(
-    R.font.inter,
+private fun variable(res: Int, weight: FontWeight) = Font(
+    res,
     weight = weight,
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-/** Inter (SIL Open Font License) for everything but the emoji icons. */
-val Inter = FontFamily(
-    inter(FontWeight.Thin),
-    inter(FontWeight.ExtraLight),
-    inter(FontWeight.Light),
-    inter(FontWeight.Normal),
-    inter(FontWeight.Medium),
-    inter(FontWeight.SemiBold),
+/** Geist (SIL Open Font License) for everything but figures and the emoji icons. */
+val Geist = FontFamily(
+    variable(R.font.geist, FontWeight.Light),
+    variable(R.font.geist, FontWeight.Normal),
+    variable(R.font.geist, FontWeight.Medium),
+    variable(R.font.geist, FontWeight.SemiBold),
 )
 
-/**
- * EB Garamond (SIL Open Font License): the classical voice, kept to three jobs:
- * the name, the day counts and Aristotle's words. Inter does everything else.
- */
-val Garamond = FontFamily(
-    Font(R.font.eb_garamond_regular, FontWeight.Normal),
-    Font(R.font.eb_garamond_medium, FontWeight.Medium),
-    Font(R.font.eb_garamond_italic, FontWeight.Normal, FontStyle.Italic),
+/** Geist Mono (SIL Open Font License) for counts, figures and short lower-case metadata. */
+val GeistMono = FontFamily(
+    variable(R.font.geist_mono, FontWeight.Normal),
+    variable(R.font.geist_mono, FontWeight.Medium),
 )
 
 /**
@@ -124,18 +116,27 @@ object LedgerType {
     /** Counts line up in columns and don't jiggle as they roll. */
     private const val FIGURES = "tnum"
 
+    private fun mono(size: Int, line: Int = size) = TextStyle(
+        fontFamily = GeistMono, fontWeight = FontWeight.Medium, fontSize = size.sp, lineHeight = line.sp,
+        letterSpacing = (-0.04).em, fontFeatureSettings = FIGURES,
+    )
+
     /** The goal page's count. */
-    val hero = TextStyle(fontFamily = Garamond, fontSize = 96.sp, lineHeight = 96.sp, fontFeatureSettings = FIGURES)
+    val hero = mono(64)
     /** A count in a list row. */
-    val count = TextStyle(fontFamily = Garamond, fontSize = 40.sp, lineHeight = 40.sp, fontFeatureSettings = FIGURES)
+    val count = mono(30, 34)
     /** The wordmark. */
-    val name = TextStyle(fontFamily = Garamond, fontSize = 36.sp, lineHeight = 40.sp, letterSpacing = 0.sp)
+    val name = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 36.sp, lineHeight = 36.sp, letterSpacing = (-0.035).em)
     /** A passage from Aristotle. */
-    val passage = TextStyle(fontFamily = Garamond, fontSize = 20.sp, lineHeight = 28.sp)
-    /** A screen's title in the top bar, as the website sets its headings. */
-    val title = TextStyle(fontFamily = Garamond, fontSize = 30.sp, lineHeight = 34.sp)
+    val passage = TextStyle(fontFamily = Geist, fontWeight = FontWeight.Light, fontSize = 20.sp, lineHeight = 28.sp, letterSpacing = (-0.01).em)
+    /** A screen's title. */
+    val title = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 32.sp, letterSpacing = (-0.025).em)
     /** A headline figure in a summary: days kept, a week's tally. */
-    val figure = TextStyle(fontFamily = Garamond, fontSize = 32.sp, lineHeight = 34.sp, fontFeatureSettings = FIGURES)
+    val figure = mono(30, 34)
+    /** Short lower-case metadata: "sat 14 nov", "11 of 75 days", a version. */
+    val meta = TextStyle(fontFamily = GeistMono, fontSize = 12.sp, lineHeight = 16.sp, fontFeatureSettings = FIGURES)
+    /** The name in the header row. */
+    val headerName = TextStyle(fontFamily = Geist, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (-0.01).em)
 }
 
 /**
@@ -178,33 +179,50 @@ object Space {
     val xxl = 32.dp
 }
 
-private val LedgerTypography = Typography().run {
-    copy(
-        displayLarge = displayLarge.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = (-1).sp, fontFeatureSettings = "tnum"),
-        displayMedium = displayMedium.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = (-0.5).sp, fontFeatureSettings = "tnum"),
-        displaySmall = displaySmall.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = 0.sp, fontFeatureSettings = "tnum"),
-        headlineLarge = headlineLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Light, letterSpacing = (-0.6).sp),
-        headlineMedium = headlineMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Light, letterSpacing = (-0.4).sp),
-        headlineSmall = headlineSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Normal, letterSpacing = (-0.3).sp),
-        titleLarge = titleLarge.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
-        titleMedium = titleMedium.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp),
-        titleSmall = titleSmall.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
-        bodyLarge = bodyLarge.copy(fontFamily = Inter, letterSpacing = 0.sp),
-        bodyMedium = bodyMedium.copy(fontFamily = Inter, letterSpacing = 0.sp),
-        bodySmall = bodySmall.copy(fontFamily = Inter, letterSpacing = 0.1.sp),
-        labelLarge = labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
-        labelMedium = labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp),
-        labelSmall = labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
-    )
-}
+private fun geist(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
+    fontFamily = Geist, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight,
+    letterSpacing = tracking.em, fontFeatureSettings = "tnum",
+)
+
+/** The family's type scale (docs/family-look.md, "Type"). */
+private val LedgerTypography = Typography(
+    displayLarge = geist(36, 36, FontWeight.SemiBold, -0.035),
+    displayMedium = geist(36, 36, FontWeight.SemiBold, -0.035),
+    displaySmall = geist(36, 36, FontWeight.SemiBold, -0.035),
+    headlineLarge = geist(28, 32, FontWeight.SemiBold, -0.025),
+    headlineMedium = geist(28, 32, FontWeight.SemiBold, -0.025),
+    headlineSmall = geist(24, 28, FontWeight.SemiBold, -0.025),
+    titleLarge = geist(16, 22, FontWeight.Medium, -0.01),
+    titleMedium = geist(16, 22, FontWeight.Medium, -0.01),
+    titleSmall = geist(16, 22, FontWeight.Medium, -0.01),
+    bodyLarge = geist(16, 24, FontWeight.Normal),
+    bodyMedium = geist(14, 20, FontWeight.Normal),
+    bodySmall = geist(14, 20, FontWeight.Normal),
+    labelLarge = geist(13, 18, FontWeight.Medium),
+    labelMedium = geist(13, 18, FontWeight.Medium),
+    labelSmall = geist(13, 18, FontWeight.Medium),
+)
+
+/** Family shapes: 4 dp chips and ticks, 10 dp buttons and fields, 14 dp cards, 20 dp sheets. */
+val LedgerShapes = androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+)
 
 @Composable
 fun LedgerTheme(dark: Boolean, tone: Tone = Tone.Default, black: Boolean = false, content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = animated(colorsFor(tone, dark, black)),
-        typography = LedgerTypography,
-        content = content,
-    )
+    val t = if (black) tone.black else if (dark) tone.dark else tone.light
+    androidx.compose.runtime.CompositionLocalProvider(LocalOff provides Color(t.off)) {
+        MaterialTheme(
+            colorScheme = animated(colorsFor(tone, dark, black)),
+            typography = LedgerTypography,
+            shapes = LedgerShapes,
+            content = content,
+        )
+    }
 }
 
 /** Changing palette (or day to night) fades the colours across rather than snapping. */
@@ -212,7 +230,7 @@ fun LedgerTheme(dark: Boolean, tone: Tone = Tone.Default, black: Boolean = false
 private fun animated(target: androidx.compose.material3.ColorScheme): androidx.compose.material3.ColorScheme {
     @Composable
     fun Color.eased(): Color = androidx.compose.animation.animateColorAsState(
-        this, androidx.compose.animation.core.tween(450), label = "theme",
+        this, androidx.compose.animation.core.tween(150), label = "theme",
     ).value
     return target.copy(
         primary = target.primary.eased(), onPrimary = target.onPrimary.eased(),

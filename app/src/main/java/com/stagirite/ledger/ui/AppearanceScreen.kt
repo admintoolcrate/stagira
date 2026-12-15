@@ -1,5 +1,9 @@
 package com.stagirite.ledger.ui
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
@@ -73,7 +77,7 @@ import java.time.LocalDate
 
 /**
  * Settings → Appearance, on a page of its own: a live preview of the app at the top, then the
- * two choices every ToolCrate app has (docs/family-look.md): Light or Dark, and how see-through
+ * choices every ToolCrate app has (docs/family-look.md): Light or Dark, the accent, and how see-through
  * the widgets are. Every choice applies at once, and the preview shows it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +89,7 @@ fun AppearanceScreen(
     coverAtStart: Boolean,
     goals: List<Goal>,
     onMode: (ThemeMode) -> Unit,
+    onTone: (Tone) -> Unit,
     onCoverAtStart: (Boolean) -> Unit,
     onWidgetTransparency: (Int) -> Unit,
     onBack: () -> Unit,
@@ -128,7 +133,7 @@ fun AppearanceScreen(
                     SegmentedButton(
                         selected = shown == m,
                         onClick = { onMode(m) },
-                        shape = SegmentedButtonDefaults.itemShape(i, modes.size),
+                        shape = SegmentedButtonDefaults.itemShape(i, modes.size, MaterialTheme.shapes.medium),
                         icon = {},
                         colors = ledgerSegmentColors(),
                     ) { Text(m.label) }
@@ -136,7 +141,17 @@ fun AppearanceScreen(
             }
             Spacer(Modifier.height(Space.s))
             Text(
-                if (shown == ThemeMode.Dark) "True black, with gold." else "White, with wine and gold.",
+                if (shown == ThemeMode.Dark) "True black." else "White.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(Modifier.height(Space.xl))
+            SectionHeading("Accent")
+            AccentChoices(tone, dark, onTone)
+            Spacer(Modifier.height(Space.s))
+            Text(
+                "A quiet colour for buttons, progress and what you've chosen. The widgets follow it.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -149,6 +164,36 @@ fun AppearanceScreen(
             SectionHeading("Widget transparency")
             WidgetTransparency(widgetTransparency, dark, onWidgetTransparency)
             Spacer(Modifier.height(Space.xxl))
+        }
+    }
+}
+
+/** The five accent themes, each a small swatch beside its name (docs/family-look.md, "Accent themes"). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AccentChoices(tone: Tone, dark: Boolean, onTone: (Tone) -> Unit) {
+    FlowRow(
+        Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(Space.s),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        Tone.entries.forEach { t ->
+            val on = t == tone
+            val shape = MaterialTheme.shapes.extraSmall
+            Row(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(shape)
+                    .background(if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { onTone(t) })
+                    .padding(horizontal = Space.m),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(12.dp).background(Color(if (dark) t.dark.brand else t.light.brand), shape))
+                Spacer(Modifier.width(Space.s))
+                Text(t.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onBackground)
+            }
         }
     }
 }
@@ -232,7 +277,7 @@ private fun WidgetTransparency(percent: Int, dark: Boolean, onChange: (Int) -> U
             colors = SliderDefaults.colors(
                 thumbColor = colors.primary,
                 activeTrackColor = colors.primary,
-                inactiveTrackColor = colors.outlineVariant,
+                inactiveTrackColor = LocalOff.current,
             ),
             modifier = Modifier.weight(1f).semantics { contentDescription = "Widget transparency" },
         )
@@ -241,24 +286,22 @@ private fun WidgetTransparency(percent: Int, dark: Boolean, onChange: (Int) -> U
     }
     Spacer(Modifier.height(Space.s))
     // A plain stand-in for the wallpaper, so the see-through background shows.
-    val wallpaper = if (dark) Color(0xFF3A3F46) else Color(0xFFB4B9C0)
+    val wallpaper = if (dark) Color(0xFF3A3A3A) else Color(0xFFB8B8B8)
     Box(
-        Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(24.dp))
+        Modifier.fillMaxWidth().height(96.dp).clip(MaterialTheme.shapes.large)
             .background(wallpaper).padding(14.dp),
     ) {
         Row(
-            Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+            Modifier.fillMaxSize().clip(MaterialTheme.shapes.large)
                 .background(colors.background.copy(alpha = 1f - value / 100f)).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text("Drink less", style = MaterialTheme.typography.titleSmall, color = colors.onBackground)
                 Spacer(Modifier.height(6.dp))
-                Box(Modifier.fillMaxWidth(0.8f).height(2.dp).background(colors.outlineVariant)) {
-                    Box(Modifier.fillMaxWidth(0.85f).height(2.dp).background(colors.primary))
-                }
+                TickBar(0.85f, Modifier.fillMaxWidth(0.8f))
             }
-            Text("64", style = LedgerType.title.copy(fontSize = 34.sp), color = colors.onBackground)
+            Text("64", style = LedgerType.count, color = colors.onBackground)
         }
     }
 }

@@ -183,8 +183,8 @@ private fun DayCell(
                 .size(30.dp)
                 .then(
                     when (state) {
-                        DayState.Kept -> Modifier.background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-                        DayState.Slip -> Modifier.border(BorderStroke(1.5.dp, ink), CircleShape)
+                        DayState.Kept -> Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall)
+                        DayState.Slip -> Modifier.border(BorderStroke(1.5.dp, ink), MaterialTheme.shapes.extraSmall)
                         else -> Modifier
                     }
                 ),
@@ -232,8 +232,8 @@ private fun CalendarLegend(slipLabel: String, showUrgeKey: Boolean = false, show
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Key({ Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)) }, "Kept")
-        Key({ Box(Modifier.size(10.dp).border(BorderStroke(1.5.dp, ink), CircleShape)) }, slipLabel)
+        Key({ Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall)) }, "Kept")
+        Key({ Box(Modifier.size(10.dp).border(BorderStroke(1.5.dp, ink), MaterialTheme.shapes.extraSmall)) }, slipLabel)
         Key({ Box(Modifier.width(10.dp).height(2.dp).background(ink)) }, "Today")
         if (showRestKey) Key({ Text("\u2013", style = label, color = muted) }, "Rest")
         if (showUrgeKey) Key({ Box(Modifier.size(4.dp).background(ink, CircleShape)) }, "Urge resisted")
@@ -375,7 +375,7 @@ fun LedgerCalendar(
                     onClick = {
                         yearView = isYear
                     },
-                    shape = SegmentedButtonDefaults.itemShape(i, 2),
+                    shape = SegmentedButtonDefaults.itemShape(i, 2, MaterialTheme.shapes.medium),
                     icon = {},
                     colors = ledgerSegmentColors(),
                 ) { Text(if (isYear) "Year" else "Month") }

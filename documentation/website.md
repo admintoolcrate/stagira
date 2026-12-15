@@ -9,7 +9,7 @@ layout, stylesheet and script.
 
 | Page | File | What is on it |
 |---|---|---|
-| Home | `docs/index.html` | The opening (a line in italic Garamond, the tagline as the heading, a few sentences, one button, a line of facts), the app's screens in a phone framed in the cloth, then How it works, a passage on a cloth band, What it does, Privacy, Questions, The family |
+| Home | `docs/index.html` | The opening (a mono line naming the app, the tagline as the heading, a few sentences, one button, a line of facts), the app's screens in a phone drawn as a thin outline, then How it works, a passage on a cloth band, What it does, Privacy, Questions, The family |
 | Privacy policy | `docs/play-store/privacy-policy.md`, served at `/privacy/` | What the app keeps, what leaves the phone, and how to delete your data (old addresses redirect) |
 | Support us | `docs/support.html`, `/support/` | The Ko-fi page, embedded |
 | Not found | `docs/404.html` | A plain way back home |
@@ -19,11 +19,11 @@ slide has alt text and a caption that must match its picture.
 
 ## Shared files (identical in all five sites)
 
-- `docs/_layouts/default.html`: head, the header on a slim bar of the cloth (the mark, the nav:
-  What it does, Privacy, Questions, Support us; the light/dark button), the main content, and the
-  footer on the cloth with the family list and credits.
-- `docs/assets/site.css`: all styling. Colours come from CSS variables set from `cloth` and
-  `foil` in `_config.yml`; nothing else in the CSS is app-specific.
+- `docs/_layouts/default.html`: head, the 64 px header with a hairline under it (the mark and
+  name, the nav, the light/dark button), the main content, and the footer in three columns on
+  the page colour with the family list and credits.
+- `docs/assets/site.css`: all styling, black and white; `cloth` and `foil` in `_config.yml` no
+  longer colour the site. Nothing in the CSS is app-specific.
 - `docs/assets/site.js`: the light/dark toggle (stored under `theme_key`), and the phone's
   carousel (swipe, dots, arrows, arrow keys).
 
@@ -38,8 +38,8 @@ site: `play-store/RELEASE.md`, `data-safety.md`, `store-listing.md`, `production
 `family-look.md` and `intents.md`.
 
 Assets: `docs/assets/mark.svg` (the favicon and header mark), `assets/family/*.svg` (each app's
-mark), `assets/og.jpg` (the link preview), `assets/fonts/` (Inter and EB Garamond, with their
-licences).
+mark), `assets/og.jpg` (the link preview), `assets/fonts/` (Geist and Geist Mono, with their
+licence; EB Garamond and Inter until they are retired).
 
 ## Keeping it true to the app
 

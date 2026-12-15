@@ -1,5 +1,6 @@
 package com.stagirite.ledger.ui
 
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -127,7 +128,6 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
-private val todayHeading = DateTimeFormatter.ofPattern("EEEE d MMMM")
 
 /** What the add/edit dialog hands back. [realTitle] is null when a private goal was edited while locked. */
 data class GoalDraft(
@@ -203,14 +203,17 @@ fun GoalListScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            // The goals open under Stagira's cover, a slim band of its cloth behind the status bar
-            // (docs/family-look.md, "The cover"). Long-pressing the name shows or hides private titles.
-            CoverBand(
-                StagiraCover,
+            // The header row: the mark and name, today's date in mono, Settings and Sort
+            // (docs/family-look.md, "The header and the opening"). Long-pressing the name shows or
+            // hides private titles.
+            Column {
+            AppHeader(
+                StagiraIdentity,
                 Modifier
                     .pointerInput(Unit) { detectTapGestures(onLongPress = { onTitleLongPress() }) }
                     // Screen readers can't long-press a title, so offer it as an action.
                     .semantics { onLongClick(label = "Show or hide private titles") { onTitleLongPress(); true } },
+                meta = today.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).lowercase(),
             ) {
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")
@@ -241,17 +244,18 @@ fun GoalListScreen(
                         }
                     }
             }
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = bottomBar,
         floatingActionButton = {
             // Tap for a new goal; hold for quick logging (a slip, an urge resisted, the weekly review).
-            // The accent, flat: the cloth with gold on it by day, gold with cloth at night. No shadow.
+            // The accent, flat, a 56 dp square with 14 dp corners. No shadow.
             Surface(
-                shape = CircleShape,
+                shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(58.dp),
+                modifier = Modifier.size(56.dp),
             ) {
                 Box(
                     Modifier.combinedClickable(
@@ -276,15 +280,15 @@ fun GoalListScreen(
             EmptyState(Modifier.padding(padding))
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = Space.l, end = Space.l, top = Space.s, bottom = 112.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = Space.s, bottom = 112.dp),
                 modifier = Modifier.padding(padding),
             ) {
                 item(key = "date") {
+                    // The screen's title, under the header row (which shows today's date).
                     Text(
-                        today.format(todayHeading),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = Space.xs, bottom = Space.m),
+                        "Goals",
+                        style = MaterialTheme.typography.displaySmall.capped(),
+                        modifier = Modifier.padding(bottom = Space.l).semantics { heading() },
                     )
                 }
                 if (showHoldHint && goals.isNotEmpty()) {
@@ -541,7 +545,7 @@ private fun Goal.canSlipOn(day: LocalDate, today: LocalDate) =
 
 @Composable
 private fun RowScope.QuickButton(text: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
+    OutlinedButton(shape = MaterialTheme.shapes.medium, 
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.weight(1f),
@@ -834,8 +838,8 @@ fun GoalDetailScreen(
                     else MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.height(Space.s))
-                if (Milestones.isMilestone(days, goal.currentStart)) ThinProgress(1f, Modifier.width(160.dp), gold = true)
-                else ThinProgress(goal.targetProgress(today) ?: Milestones.progress(days, goal.currentStart), Modifier.width(160.dp))
+                if (Milestones.isMilestone(days, goal.currentStart)) ThinProgress(1f, Modifier.width(240.dp), gold = true)
+                else ThinProgress(goal.targetProgress(today) ?: Milestones.progress(days, goal.currentStart), Modifier.width(240.dp))
                 TextButton(onClick = { movingStart = true }) {
                     Text(
                         when {
@@ -856,7 +860,7 @@ fun GoalDetailScreen(
                 Spacer(Modifier.height(Space.m))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     // A Virtue is assumed done, so there's nothing to log on a good day: only a slip.
-                    if (goal.kind != GoalKind.Virtue) Button(
+                    if (goal.kind != GoalKind.Virtue) Button(shape = MaterialTheme.shapes.medium, 
                         onClick = {
                             buzz()
                             onUrge()
@@ -1614,7 +1618,7 @@ private fun GoalDialog(
             }
         },
         confirmButton = {
-            Button(
+            Button(shape = MaterialTheme.shapes.medium, 
                 onClick = {
                     onConfirm(
                         GoalDraft(

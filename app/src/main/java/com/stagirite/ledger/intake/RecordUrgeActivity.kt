@@ -104,7 +104,7 @@ class RecordUrgeActivity : FragmentActivity() {
                                 Text("You don't have a goal in Stagira yet.", style = MaterialTheme.typography.bodyLarge)
                             }
                             goals.forEach { g ->
-                                OutlinedButton(
+                                OutlinedButton(shape = MaterialTheme.shapes.medium, 
                                     onClick = { record(app, g, day) },
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                                 ) {

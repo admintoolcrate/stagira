@@ -106,11 +106,11 @@ fun FeedbackDialog(
                 Text("Send with", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
+                    OutlinedButton(shape = MaterialTheme.shapes.medium, 
                         onClick = { send(Feedback::openGitHub, "Couldn’t open a browser.") },
                         enabled = ready,
                     ) { Text("GitHub") }
-                    OutlinedButton(
+                    OutlinedButton(shape = MaterialTheme.shapes.medium, 
                         onClick = { send(Feedback::openEmail, "No email app found.") },
                         enabled = ready,
                     ) { Text("Email") }

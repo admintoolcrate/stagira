@@ -30,7 +30,7 @@ fun SupportNote(lock: AppLock) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Spacer(Modifier.height(Space.m))
-    OutlinedButton(onClick = {
+    OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = {
         lock.expectReturn()
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITE_URL))) }
     }) { Text("Find out how you can support Stagira") }

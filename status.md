@@ -32,6 +32,15 @@ Last updated: 14 December 2026.
   chat pushes updates to branch `claude/intelligent-bohr-hgyu1x`. Merge it into `main` when it
   has new commits, before any UI, widget, store-graphic or website work.
 
+## The new look (branch `claude/new-look-stagira`, not merged yet)
+
+The family's "precise and quiet" look, 14 December: black and white with an Accent choice
+(Mono · Slate · Sage · Dusk · Tide) in Settings → Appearance, Geist and Geist Mono instead of
+EB Garamond and Inter, a header row instead of the wine cover band, progress as tally ticks, small
+corners, a black opening cover and year card, the store screenshots (dark first), Play icon and
+feature graphic redrawn. The store listing text changed too (see Store listing).
+`documentation/design.md` says where each part lives.
+
 ## Since 3.21 (on main, not released yet)
 
 Hardening for the production release, 14 December (PRs 27 to 31). No visual design changes: the
@@ -102,8 +111,10 @@ drafts and history merges since superseded by toolcrate-family; check before del
 
 - Text: `docs/play-store/store-listing.md`. Play Console keeps its own copy: after
   changing the file, paste the change into Grow users → Store presence → Main store listing.
-  - Still to paste: remove "all nine palettes," from the "Every feature is free" line, and
-    "Quiet colours, light and dark" becomes "Wine and gold, light and dark".
+  - Still to paste: remove "all nine palettes," from the "Every feature is free" line;
+    "Quiet colours, light and dark" becomes "Black and white, light and dark"; and the Light or
+    dark line becomes "black on white, or true black, with a quiet accent if you want one" (once
+    the new look is merged).
 - Screenshots: run **screenshots.yml** (from `StoreScreenshots.kt`). It commits the 7 PNGs to
   `docs/play-store/screenshots/`. The current set (9 Dec) is in the family look, with the
   phone's top no longer clipped under two-line captions. **Upload them to Play, replacing all 7.**
@@ -112,8 +123,9 @@ drafts and history merges since superseded by toolcrate-family; check before del
   3. How it's all going, at a glance.
   4. A weekly review, without the guilt.
   5. Your year, in one card.
-  6. No ads, no account, nothing to sell. (dark)
-  7. Wine by day, gold at night. (light and dark side by side)
+  6. A quiet accent, if you want one. (dark, Sage)
+  7. Black and white, by day and at night. (light and dark side by side)
+  With the new look, 1 and 2 are dark too (dark first).
 - Play icon and feature graphic: `tools/family_graphics.py` (see `docs/family-look.md`).
 - Data safety: only "Other user-generated content" (not health info). Tags: Self-help,
   Productivity, Lifestyle, Notebook.

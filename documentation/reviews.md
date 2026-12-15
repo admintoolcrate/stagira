@@ -3,6 +3,28 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 14 December 2026: the new family look, "precise and quiet"
+
+Checked: every screen in the review and store screenshots (light, dark, the Sage and Slate
+accents), the year card and the Appearance page, against the new `docs/family-look.md`.
+
+Changed:
+
+- **Colour:** neutral black and white, and the five accent themes as `Tone` (Mono by default),
+  chosen in Settings → Appearance → Accent. Wine and gold are gone, from the cover, the header and
+  the year card (now white on true black).
+- **Type:** Geist and Geist Mono replace EB Garamond and Inter; counts are in Geist Mono.
+- **Header:** `AppHeader` (mark, name, the date in mono, Settings, Sort) replaces the cover band;
+  the goal list has the title "Goals" under it.
+- **Ticks:** every progress line is now a 25-tick bar; the accent rules under titles and above
+  section names are gone; passages keep their accent line.
+- **Shapes:** 10 dp buttons (no pills), 14 dp cards with no outline, a 56 dp square + button,
+  4 dp chips and calendar days; the navigation bar's pill became an accent bar under the label.
+
+Open questions, from the four design questions in this file: "Garamond in widgets" is now
+"Geist in widgets" (drawn as bitmaps, see design.md); emoji icons, the year card and Settings in
+cards are still open.
+
 ## 14 December 2026: TalkBack on the goal list and calendar
 
 Checked: what TalkBack reads on the goal list, the + button and the calendar, from the code's

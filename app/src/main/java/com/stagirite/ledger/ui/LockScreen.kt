@@ -36,7 +36,7 @@ fun LockScreen(onUnlock: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(32.dp))
-            OutlinedButton(onClick = onUnlock) { Text("Unlock") }
+            OutlinedButton(shape = MaterialTheme.shapes.medium, onClick = onUnlock) { Text("Unlock") }
         }
     }
 }
