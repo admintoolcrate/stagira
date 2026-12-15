@@ -14,8 +14,9 @@ A minimal Android app (**Stagira** on your home screen) that does one thing: nam
   or practises a Virtue (something good each day, like one good deed). Good days count on
   their own; you only log a slip if one happens. The new-goal form asks that first, then
   the name and start; why, target, weekdays and a private title sit under "More options".
-- **Icons** — a black-and-white emoji beside each goal, drawn with the open-source Noto Emoji
-  font (see *Third-party material*).
+- **Ledger** — each count shows the length of the current run. Tallies show the last 25 days
+  on the list and 365 on the goal page. A gap marks a slip and a dot marks a rest day.
+  Hold to replay today’s stroke without changing the count.
 - **Private titles** — show a cover name ("No more corn") while the real name and note stay
   encrypted behind a PIN. Long-press the app's name on the Goals screen to reveal them; they hide
   again when you leave the app.
@@ -31,7 +32,7 @@ A minimal Android app (**Stagira** on your home screen) that does one thing: nam
 - **Crash reports without tracking** — saved on the phone, offered as a bug report next time.
 - **From Google Play** — in-app updates download in the background; Play's review card is shown
   once, after a milestone of a week or more.
-- **Targets** — an optional aim per goal (30, 90, 180 or 365 days); the ring fills towards it.
+- **Targets** — an optional aim per goal (30, 90, 180 or 365 days); the goal page shows how far you have to go.
 - **Archive** — hide finished or paused goals without losing them; restore any time.
 - **Quick actions** — long-press a goal on the list to log a slip or archive it, with Undo. Hold +
   (or long-press the app icon) for Quick log: any goal's slip or urge, a new goal, the weekly review.

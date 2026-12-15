@@ -37,6 +37,15 @@ corners, a black opening cover and year card, the store screenshots (dark first)
 feature graphic redrawn. The store listing text changed too (see Store listing).
 `documentation/design.md` says where each part lives.
 
+## Native ledger under review
+
+- Based on the website opening in #40. The list, goal page and calendar day detail now show
+  dated tallies alongside the existing run counts. Replaying today’s mark is optional.
+- Debug build and lint passed with no errors. All 109 unit and Compose tests passed, including
+  the count comparisons. Reviewed the list and goal at normal and double text size.
+- Before release, try the hold and TalkBack action on a phone with large text, check the
+  vibration preference and confirm reminders still arrive on scheduled days.
+
 ## Since 3.22 (on main, not released yet)
 
 - Widgets, reminders and widget setup no longer crash in the background if the app failed to

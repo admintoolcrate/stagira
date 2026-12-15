@@ -28,7 +28,7 @@ knowingly departs from it.
 - Material roles in `LedgerTypography` (`Theme.kt`) follow the family table: display 36/36 600,
   headline 28/32 and 24/28 600, title 16/22 500, body 16/24 and 14/20, label 13/18 500, all with
   tabular figures.
-- `LedgerType` holds the sizes used directly: `hero` (a goal's count, Geist Mono 64 sp), `count`
+- `LedgerType` holds the sizes used directly: `hero` (Geist Mono 64 sp), `count`
   and `figure` (Geist Mono 30 sp), `name`, `passage` (Geist Light 20/28), `title` (28/32),
   `meta` (Geist Mono 12/16, lower case) and `headerName`.
 - `capped()` limits big display type to 1.25x the system font size; body text scales fully.
@@ -36,7 +36,9 @@ knowingly departs from it.
 ## Ticks, shapes and space
 
 - `TickBar` in `ui/Components.kt` draws progress as 25 ticks in the accent and `off`;
-  `ThinProgress` uses it for every goal's progress (a milestone day fills it). `QuoteBlock` keeps
+  `ThinProgress` uses it in Overview. The list and goal page use `ui/LedgerTallies.kt`.
+  Complete groups cross the first four with the fifth. In incomplete groups the fifth
+  stays upright so a missing day remains visible. `QuoteBlock` keeps
   the 2 dp accent line beside a passage. There are no rules under titles or above section names
   (`AccentRule` and `TitleRule` now draw nothing).
 - Shapes: `LedgerShapes` is `Shapes(4, 8, 10, 14, 20)`; buttons have 10 dp corners, `LedgerCard`
@@ -71,7 +73,7 @@ Decided on 15 December 2026 (see [reviews.md](reviews.md)); each is a choice, no
   toolcrate-family's `family-look.md`, not here.
 - **Emoji goal icons.** Goals carry an emoji icon, drawn in monochrome Noto Emoji so it stays
   black and white. The family look's "no emoji" is about decoration; these are the person's own
-  marks for their goals, chosen by them. Kept.
+  marks for their goals, chosen by them. The ledger leaves them out of the list and goal heading.
 
 Settled by the new look and no longer departures: the year card (now white on true black, with
 no cloth) and Settings in cards (the family look allows a card that groups several rows; the one
