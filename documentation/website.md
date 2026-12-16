@@ -9,15 +9,14 @@ layout, stylesheet and script.
 
 | Page | File | What is on it |
 |---|---|---|
-| Home | `docs/index.html` | The ledger opening (`<section class="opening ledger">`, from `docs/family-look.md`, "The website openings"): a huge count, the tagline "Good days count themselves." with the lede, a "Strike a day" button and the facts line, and a year of tallies that the button adds to, in the browser only (nothing is sent or stored). Then The app (the store screenshots in a phone, capped at 300 px wide), How it works, a passage, What it does, Privacy, Questions, The family. The words come from toolcrate-family's `design/copy.md` |
+| Home | `docs/index.html` | The ledger opening (`<section class="opening ledger">`, from `docs/family-look.md`, "The website openings"): a huge count, the tagline "Good days count themselves." with the lede, one button (Try the test version) and the facts line, and a still year of tallies (214 of 365). No try-it demo: Lyceum and Galene dropped theirs at the owner's request, and so does Stagira. Then The app (the store screenshots in a phone, the shared 340 px wide), How it works (a line a step), What it does (six), Privacy, Questions (four), The family. No passage section, as on Lyceum. The words come from toolcrate-family's `design/copy.md` |
 | Privacy policy | `docs/play-store/privacy-policy.md`, served at `/privacy/` | What the app keeps, what leaves the phone, and how to delete your data (old addresses redirect) |
 | Support us | `docs/support.html`, `/support/` | The Ko-fi page, embedded |
 | Not found | `docs/404.html` | A plain way back home |
 
 The phone on the home page shows the store screenshots from `docs/play-store/screenshots/`; each
 slide has alt text and a caption that must match its picture. The first two show the native
-ledger. The browser demo adds days to a sample count. In the app, holding only replays
-the existing stroke.
+ledger.
 
 ## Shared files (identical in all five sites)
 

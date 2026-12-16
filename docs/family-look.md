@@ -111,8 +111,8 @@ retired.
 - The chosen tab, a focused field and a switch that is on are the accent.
 - No rule under a screen title and none above a section's name: the title's size and weight carry
   it. Dividers between items stay neutral hairlines.
-- Galene and Kairos have little to count; their ticks appear only where there is progress
-  (Galene's sleep timer, Kairos's breathing rounds).
+- Galene and Kairos have little to count. Kairos's ticks appear only where there is progress
+  (its breathing rounds); Galene shows none: its sleep timer is a mono figure in the header.
 
 ## Components
 
@@ -161,7 +161,7 @@ screenshots lead with dark, and the Play graphics are dark.
 | Lyceum | Lyceum – Daily Journal | the daily journal | One quiet page a day. |
 | Telos | Telos – Tasks & Goals | the task book | Tasks with a reason. |
 | Kairos | Kairos – Calm Tools | the calm kit | Calm tools for hard moments. |
-| Galene | Galene – Calm Noise | the noise machine | Steady noise for focus and sleep. |
+| Galene | Galene – White Noise & Nature | the noise machine | Steady noise for focus and sleep. |
 
 ## Plain, not a template
 
@@ -236,7 +236,7 @@ a switch or the current value on the right, hairlines between groups, section na
   - Lyceum: today's prompt; tap to write.
   - Telos: today's tasks; add a task.
   - Kairos: urge and panic, two buttons.
-  - Galene: the colour that's playing, with play/pause.
+  - Galene: the sound or mix that's playing, with play/pause.
 - With the app lock on and "Hide widgets while locked" set, a widget shows "Locked" and the app's
   name only. Kairos's panic button is never hidden.
 - Widget previews (`previewLayout`/`previewImage`) and descriptions say what the widget does in
@@ -251,9 +251,9 @@ and the full description of each are in toolcrate-family's `design/identities.md
 
 | App | Idea | Motif | Signature interaction | Home accent | Site opening |
 |---|---|---|---|---|---|
-| Galene | The sea line | One horizon line, drawn from the playing sound | Drag the line to tune between noise colours; the sleep timer lowers it and the sound fades with it | Tide | `horizon` |
+| Galene | The sea line | One horizon line, drawn from the playing sound | Drag the line to tune between noise colours; the sleep timer lowers it and the sound fades with it | Mono | `horizon` |
 | Stagira | The ledger | Real tallies struck in fives; names and figures joined by dotted leaders | Hold to strike the day; the fifth stroke crosses the four, with one firm tap | Mono | `ledger` |
-| Lyceum | The page and its margin | A margin rule holding the date, word count and week in mono | Keep the page: your words step back, a hairline draws, the passage answers below | Sage, light first | `journal-page` |
+| Lyceum | The page and its margin | A margin rule holding the date, word count and week in mono | Keep the page: your words step back, a hairline draws, the passage answers below | Mono, light first | `journal-page` |
 | Kairos | Two doors and a breath | Concentric rings around the breathing circle | Eyes-closed breathing: a thumb on the circle, a soft tap at each turn (the pace stays the engine's; never a hold) | Dusk | `breath` |
 | Telos | The thread from why to now | A fine accent thread, the ring mark as each knot | Quick add that shows what it understood as you type: day, time, tag, estimate, goal | Slate | `thread` |
 
@@ -273,24 +273,19 @@ after it (the sections, the footer) stays shared. `site.css` styles them and `si
 work, in the browser only: nothing is sent or stored.
 
 - **`horizon` (Galene):** `<section class="opening horizon">` with `.kicker`, `h1` and `.lede`;
-  `<div class="tones" role="group" aria-label="Noise colour">` holding a `<button type="button"
-  data-tone="…" aria-pressed="…">` for each of `violet blue white pink brown` (one pressed); then
-  `<div class="sea">` with `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"
-  aria-hidden="true"><path class="sea-body"/><path class="sea-line"/></svg>` and `<button
-  class="btn btn-solid" id="listen" type="button">`; then `<div class="sea-floor">` with a
-  `.facts` line. The line is drawn from the chosen colour, and the button plays that noise,
-  generated with Web Audio.
+  then `<div class="sea">` with `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"
+  aria-hidden="true"><path class="sea-body"/><path class="sea-line"/></svg>`; then `<div
+  class="sea-floor">` with a `.facts` line. `site.js` draws one smooth, still line of a few long
+  swells. The site plays no sound (the owner asked for no samples): the app is where to listen.
 - **`ledger` (Stagira):** `<section class="opening ledger">` with `<div class="ledger-count"><span
   class="count">214</span><p class="kicker">…</p></div>`, `<div class="ledger-copy">` (kicker,
   `h1`, `.lede`, a `.get` with `<button class="btn btn-solid" id="strike" type="button">`), `<div
   class="year" data-days="214"></div>` and `<p class="year-meta"><span>one year in fives</span><span
   data-of-year></span></p>`. The year is drawn as 73 tallies; "Strike a day" adds one.
 - **`journal-page` (Lyceum):** `<section class="opening journal-page">` with `<aside
-  class="margin">` (short mono lines; the one with `class="margin-today"` lines up with the
-  question) and a column holding `h1`, `.lede`, `<p class="question">`, `<div class="try">` (a
-  `<label>`, `<textarea id="try-page">`, `<button class="btn btn-solid" id="keep"
-  type="button">`) and `<div class="kept" hidden>` (`<p class="kept-words">` and a
-  `<figure class="passage">`). Keeping shows the passage; nothing is saved.
+  class="margin">` (short mono lines: the app's name, and today's date in `class="margin-today"`)
+  and a column holding `h1`, `.lede`, `.get` and the facts line. No field to try: the owner
+  preferred the opening plain. (`site.js` still runs a `.try` / `#keep` demo if a page has one.)
 - **`breath` (Kairos):** `<section class="opening breath">` starting with `<div
   class="breath-circle" aria-hidden="true"><span class="breath-in">breathe in</span><span
   class="breath-out">breathe out</span></div>`, then kicker, `h1`, `.lede`, `.get` and `<p
@@ -330,11 +325,13 @@ them. `play_url`, when set, adds the "Get it on Google Play" button to the heade
 
 Stagira and Lyceum quote the Greek philosophers; any app may, under these rules.
 
-- **Who:** Aristotle and Plato. Socrates wrote nothing: quote him only as he speaks in Plato's
-  dialogues, and cite the dialogue ("Socrates, in Plato's *Apology* 38a"). Name another speaker
+- **Who:** Aristotle and Plato; and, in Lyceum, the Stoic Epictetus, Epicurus (through Diogenes
+  Laertius), Cicero, Plutarch, Isocrates and Xenophon. Socrates wrote nothing: quote him only as
+  he speaks in Plato's dialogues, and cite the dialogue ("Socrates, in Plato's *Apology* 38a"). Name another speaker
   the same way ("Clinias, in Plato's *Laws* 626e").
 - **Which translations:** only public-domain English translations, checked against the Perseus
-  Digital Library's TEI text (`PerseusDL/canonical-greekLit`, CC BY-SA 4.0):
+  Digital Library's TEI text (`PerseusDL/canonical-greekLit` and `canonical-latinLit`, CC BY-SA
+  4.0). The year must be the one the Perseus file gives for its own edition:
 
   | Work | Translator (year) | Perseus file |
   |---|---|---|
@@ -345,13 +342,26 @@ Stagira and Lyceum quote the Greek philosophers; any app may, under these rules.
   | Plato, *Gorgias* | W. R. M. Lamb (1925) | `tlg0059.tlg023.perseus-eng2.xml` |
   | Plato, *Laws* | R. G. Bury (1926) | `tlg0059.tlg034.perseus-eng2.xml` |
   | Plato, *Republic*, Books I–V only | P. Shorey (1930) | `tlg0059.tlg030.perseus-eng2.xml` |
+  | Plato, *Philebus* | H. N. Fowler (1925) | `tlg0059.tlg010.perseus-eng2.xml` |
+  | Plato, *Symposium*, *Laches*, *Euthydemus* | W. R. M. Lamb (1925, 1924, 1924) | `tlg0059.tlg011` / `tlg019` / `tlg021`, `perseus-eng2` |
+  | Epictetus, *Discourses*, *Enchiridion* | G. Long (1890) | `tlg0557.tlg001` / `tlg002`, `perseus-eng3` |
+  | Diogenes Laertius, *Lives* X (Epicurus's own words only) | R. D. Hicks (1925) | `tlg0004.tlg001.perseus-eng2.xml` |
+  | Cicero, *On Duties* | W. Miller (1913) | `phi0474.phi055.perseus-eng1.xml` (canonical-latinLit) |
+  | Cicero, *On Old Age*, *On Friendship* | W. A. Falconer (1923) | `phi0474.phi051` / `phi052`, `perseus-eng2` (canonical-latinLit) |
+  | Plutarch, *Moralia* (moral essays, vols. 1–2) | F. C. Babbitt (1927–28) | `tlg0007.tlg067`–`tlg077`, `perseus-eng3` |
+  | Plutarch, *Morals* (Anger, Tranquillity, Brotherly Love, Talkativeness) | several hands, rev. W. W. Goodwin (1874) | `tlg0007.tlg095`–`tlg101`, `perseus-eng4` (not `eng3`: Helmbold, 1939) |
+  | Isocrates, *To Demonicus*, *To Nicocles*, *Nicocles*, *Antidosis* | G. Norlin (1928) | `tlg0010.tlg007` / `tlg013` / `tlg014` / `tlg019`, `perseus-eng2` |
+  | Xenophon, *Memorabilia* | E. C. Marchant (1923) | `tlg0032.tlg002.perseus-eng2.xml` |
+  | Xenophon, *Agesilaus* / *Cyropaedia* (narration only) | E. C. Marchant (1925) / W. Miller (1914) | `tlg0032.tlg009` / `tlg007`, `perseus-eng2` |
 
   Not yet: Rackham's *Politics* and Fyfe's *Poetics* (1932, public domain in the US from 2028),
   Tredennick's *Metaphysics* (1933, from 2029), Shorey's *Republic* VI–X (1935, from 2031).
+  Marcus Aurelius and Seneca have no English text on Perseus, so they can't be checked yet.
 - **The translator's words.** Every quotation is found in that text at the place it cites: work,
-  book and chapter where there are any, and the Bekker page (Aristotle, e.g. 1106b) or Stephanus
-  section (Plato, e.g. 38a), spoken by the speaker it names. No paraphrase; the only changes are
-  the ones below.
+  book and chapter where there are any, and the Bekker page (Aristotle, e.g. 1106b), Stephanus
+  section (Plato, e.g. 38a) or the work's own book, chapter and section (Epictetus I.2,
+  Isocrates 14), spoken by the speaker it names. No paraphrase; the only changes are the ones
+  below.
 - **A whole sentence.** Always in inverted commas (“ ”), in the apps, on the sites, in store text
   and READMEs. Each reads as a whole sentence on its own: it starts with a capital and ends with a
   full stop (or the source's own question mark). Leave off a leading connective that points back

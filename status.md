@@ -5,7 +5,7 @@ working chat so a new chat can pick up from here. Read `CLAUDE.md` and `docs/fam
 first, and `documentation/` for how the app and website are built; update this file before you
 finish.
 
-Last updated: 15 December 2026.
+Last updated: 16 December 2026.
 
 ## The app
 
@@ -36,6 +36,15 @@ EB Garamond and Inter, a header row instead of the wine cover band, progress as 
 corners, a black opening cover and year card, the store screenshots (dark first), Play icon and
 feature graphic redrawn. The store listing text changed too (see Store listing).
 `documentation/design.md` says where each part lives.
+
+## Alongside Lyceum and Galene (16 December)
+
+The app's tokens, type, header, cover and Settings already match Lyceum and Galene. The website
+was brought in line: shared files synced from toolcrate-family (c981867), and the plainer home
+page the owner asked for on Lyceum and Galene (no "Strike a day" demo, no passage section, each
+thing said once). Left: redraw the store screenshots as bare screens like theirs (no caption, no
+drawn phone), which needs a session in the "toolcrate Android" environment, then point the
+site's phone and the Play listing at them. See `documentation/reviews.md`.
 
 ## Native ledger on main (#42)
 

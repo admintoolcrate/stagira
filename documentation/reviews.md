@@ -3,6 +3,25 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 16 December 2026: alongside Lyceum and Galene
+
+Compared Stagira's app and website with Lyceum's and Galene's as they stand on 16 December: the
+colour tokens, type scale, header, cover and settings in the app code, the store screenshots, and
+the three home pages built and drawn at 1280 and 390 px wide in light and dark.
+
+The app already matches: the same greys, accents, Geist scale, header row, cover and Settings
+order. Three things set Stagira apart, all on the website or in the store pictures:
+
+- The shared site files were one sync behind toolcrate-family (c981867). Synced.
+- Lyceum and Galene made their sites plainer at the owner's request: no try-it demo in the
+  opening, no passage band, each thing said once. Stagira now does the same: the ledger opening
+  keeps the count and the year in fives but loses "Strike a day" (the test-version link is the
+  one button), the passage section is gone, How it works is a line a step, six features instead of
+  eight, four questions instead of six. The phone takes the shared 340 px width.
+- Lyceum's and Galene's store screenshots are the bare screens; Stagira's are captioned slides
+  with a phone drawn inside, so the website shows a phone inside a phone. Open: redraw them as
+  bare screens, which needs the Android build environment.
+
 ## 15 December 2026: ledger tallies
 
 Compared the 360 dp list and goal screenshots in light and dark with the website's
