@@ -34,6 +34,8 @@ data class Tokens(
     val onBrand: Long = page,
     /** The empty ticks of a tick bar, an empty progress bar. */
     val off: Long = hairline,
+    /** The edge of a button, field, chip or choice: 3:1 against the page (docs/family-look.md). */
+    val outline: Long = line,
 )
 
 /**
@@ -77,7 +79,7 @@ internal fun colorsFor(tone: Tone, dark: Boolean, black: Boolean = false) = (if 
         surfaceContainerLowest = c(t.lowest), surfaceContainerLow = c(t.card),
         surfaceContainer = c(t.page), surfaceContainerHigh = c(t.high), surfaceContainerHighest = c(t.raised),
         surfaceTint = c(t.page),
-        outline = c(t.line), outlineVariant = c(t.hairline),
+        outline = c(t.outline), outlineVariant = c(t.hairline),
         // No alarm red (docs/family-look.md): errors are said in words, in ink.
         error = c(t.ink), onError = c(t.page), errorContainer = c(t.tint), onErrorContainer = c(t.ink),
     )

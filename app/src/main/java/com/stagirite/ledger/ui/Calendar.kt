@@ -266,7 +266,7 @@ fun YearCalendar(
     val firstDay = WeekFields.of(locale).firstDayOfWeek
     val ink = MaterialTheme.colorScheme.onBackground
     val faint = MaterialTheme.colorScheme.outlineVariant
-    // Kept days in a warm mid-tone: clear at this small size without the weight of solid ink.
+    // Kept days in a mid-grey: clear at this small size without the weight of solid ink.
     val keptTint = MaterialTheme.colorScheme.outline
 
     Column(modifier.fillMaxWidth()) {
