@@ -3,6 +3,17 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 17 December 2026: cover off by default, outlines at 3:1
+
+Checked the palette against WCAG: text passes 4.5:1, but the outline grey (`#D0D0D0` by day,
+`#363636` at night) gave fields, chips, outlined buttons and the kind choice only about 1.5:1, and
+unmarked calendar numerals were drawn in it. The family guide (toolcrate-family#17) now has an
+`outline` grey, `#8E8E8E` by day and `#636363` at night, at 3:1 or more against page and card; it
+is the Material outline role here, so those edges and the calendar numerals reach it. Cards and
+dividers keep the soft greys. `PaletteContrastTest` holds it. The cover on opening is now off by
+default, as in every family app, so Stagira opens straight to the goals; anyone who turned it on
+keeps it.
+
 ## 15 December 2026: ledger tallies
 
 Compared the 360 dp list and goal screenshots in light and dark with the website's

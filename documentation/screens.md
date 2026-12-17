@@ -87,7 +87,7 @@ short accent rule above the name in `titleSmall`.
 ### Appearance
 
 `AppearanceScreen.kt`: a live preview of the goal list and a goal's page, Theme (`Light · Dark`;
-follows the phone until chosen), Cover on opening, and Widget transparency (0–100 % in steps of
+follows the phone until chosen), Cover on opening (off until chosen), and Widget transparency (0–100 % in steps of
 10, with a preview over a plain stand-in wallpaper; placed widgets redraw when you let go).
 
 ## Outside the main screens

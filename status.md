@@ -53,6 +53,10 @@ feature graphic redrawn. The store listing text changed too (see Store listing).
 
 ## Since 3.22 (on main, not released yet)
 
+- The cover on opening is off by default, so Stagira opens straight to the goals; anyone who
+  turned it on keeps it. A new outline grey (`#8E8E8E` by day, `#636363` at night) is the Material
+  outline role, so buttons, fields, chips, the kind choice and unmarked calendar days reach 3:1
+  contrast (`PaletteContrastTest`). Follows the family guide (toolcrate-family#17).
 - Widgets, reminders and widget setup no longer crash in the background if the app failed to
   start; widgets say "Needs opening" (PR 37).
 - Tests for the ledger on the phone: restarts, a damaged save, deletes, five years of history.
