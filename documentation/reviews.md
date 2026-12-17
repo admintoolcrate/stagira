@@ -3,24 +3,16 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
-## 16 December 2026: alongside Lyceum and Galene
+## 17 December 2026: cover off by default, outlines at 3:1
 
-Compared Stagira's app and website with Lyceum's and Galene's as they stand on 16 December: the
-colour tokens, type scale, header, cover and settings in the app code, the store screenshots, and
-the three home pages built and drawn at 1280 and 390 px wide in light and dark.
-
-The app already matches: the same greys, accents, Geist scale, header row, cover and Settings
-order. Three things set Stagira apart, all on the website or in the store pictures:
-
-- The shared site files were one sync behind toolcrate-family (c981867). Synced.
-- Lyceum and Galene made their sites plainer at the owner's request: no try-it demo in the
-  opening, no passage band, each thing said once. Stagira now does the same: the ledger opening
-  keeps the count and the year in fives but loses "Strike a day" (the test-version link is the
-  one button), the passage section is gone, How it works is a line a step, six features instead of
-  eight, four questions instead of six. The phone takes the shared 340 px width.
-- Lyceum's and Galene's store screenshots are the bare screens; Stagira's are captioned slides
-  with a phone drawn inside, so the website shows a phone inside a phone. Open: redraw them as
-  bare screens, which needs the Android build environment.
+Checked the palette against WCAG: text passes 4.5:1, but the outline grey (`#D0D0D0` by day,
+`#363636` at night) gave fields, chips, outlined buttons and the kind choice only about 1.5:1, and
+unmarked calendar numerals were drawn in it. The family guide (toolcrate-family#17) now has an
+`outline` grey, `#8E8E8E` by day and `#636363` at night, at 3:1 or more against page and card; it
+is the Material outline role here, so those edges and the calendar numerals reach it. Cards and
+dividers keep the soft greys. `PaletteContrastTest` holds it. The cover on opening is now off by
+default, as in every family app, so Stagira opens straight to the goals; anyone who turned it on
+keeps it.
 
 ## 15 December 2026: ledger tallies
 

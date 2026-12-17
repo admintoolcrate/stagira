@@ -1621,7 +1621,7 @@ internal fun KindChoice(kind: GoalKind, selected: Boolean, onClick: () -> Unit) 
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.outline, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = Space.m, vertical = Space.m),
         verticalAlignment = Alignment.CenterVertically,

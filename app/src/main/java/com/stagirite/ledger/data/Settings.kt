@@ -201,8 +201,8 @@ class Settings(context: Context) {
     /** What the widgets go by: blank only when the app lock is on and they're set to hide. */
     val widgetsLocked: Boolean get() = appLock && hideWidgetsWhenLocked
 
-    /** Open on Stagira's cover for a moment when started from the launcher. */
-    var coverAtStart by mutableStateOf(prefs.getBoolean("coverAtStart", true))
+    /** Open on Stagira's cover for a moment when started from the launcher. Off until chosen. */
+    var coverAtStart by mutableStateOf(prefs.getBoolean("coverAtStart", false))
         private set
 
     fun updateCoverAtStart(on: Boolean) {
