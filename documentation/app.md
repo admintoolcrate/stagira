@@ -64,7 +64,7 @@ sync.
 
 - The goals: `GoalStore`, as JSON (`LedgerCodec`) in the private SharedPreferences file
   `ledger`. Deleted goals stay as tombstones so deletions sync; `goals` hides them. A save that
-  can't be read is kept aside and the last good copy restored to the primary storage in the same preferences edit, so restarting does not repeat a successful recovery.
+  can't be read is kept aside and the last good copy restored to primary storage, so successful recovery does not repeat on restart.
 - Settings: `Settings`, in SharedPreferences `settings` (theme, cover on opening, widget
   transparency, sort order, lock, reminders, personalise switches, per-goal reminder times).
 - Sync state: SharedPreferences `sync`; the sync key: `vault`, encrypted by an Android Keystore key.
@@ -126,8 +126,12 @@ to a bitmap and tinted (`SerifText`, `fitPassage`).
 ## Links from the sibling apps
 
 `intake/` answers three intents (`docs/intents.md`): `RECORD_URGE` from Kairos (the person picks
-the goal and confirms), `PICK_GOAL` and `VIEW_GOAL` from Lyceum. All respect the app lock; extras
-are checked and nothing is returned without the person's tap.
+an active Vice or older untyped goal that had started by that day), `PICK_GOAL` and `VIEW_GOAL`
+from Lyceum. The two pickers share the ledger's lock lifecycle and secure-window setting.
+At confirmation, the current goal and date are checked again; an urge only reports success after
+an increment and refreshes automatic backup if enabled. Caller-supplied source labels are not
+shown as trusted identities. The requested date is kept across rotation and shown explicitly;
+if it expires, the request cannot record another day. Nothing is returned without the person's tap.
 
 ## Feedback and crashes
 
