@@ -512,7 +512,7 @@ private fun QuickLogSheet(
         ) {
             Text("Quick log", style = MaterialTheme.typography.titleLarge)
             Text(
-                "Every day counts as kept unless you log otherwise. Hold + to open this any time.",
+                "Every day counts as kept unless you log otherwise. Open Quick log from the ledger.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -25,12 +25,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.fragment.app.FragmentActivity
 import com.stagirite.ledger.LedgerApplication
 import com.stagirite.ledger.MainActivity
 import com.stagirite.ledger.data.Goal
@@ -64,16 +60,13 @@ object GoalLinks {
         goal.id to goal.title.filterNot(Char::isISOControl).trim().take(MAX_TITLE)
 }
 
-class PickGoalActivity : FragmentActivity() {
-    private var unlocked by mutableStateOf(false)
+class PickGoalActivity : ExternalGoalActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = application as LedgerApplication
         setResult(Activity.RESULT_CANCELED)
-        if (app.startupError != null) { finish(); return }
-        unlocked = !(app.settings.appLock && app.lock.locked)
-        if (!unlocked) app.lock.prompt(this, "Unlock Stagira") { app.lock.unlock(); unlocked = true }
+        if (!app.ready) { finish(); return }
 
         setContent {
             val settings = app.settings
@@ -99,10 +92,10 @@ class PickGoalActivity : FragmentActivity() {
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (!unlocked) {
+                        if (!accessAllowed) {
                             Text("Stagira is locked.", style = MaterialTheme.typography.bodyLarge)
                             OutlinedButton(
-                                { app.lock.prompt(this@PickGoalActivity, "Unlock Stagira") { app.lock.unlock(); unlocked = true } },
+                                { requestUnlock() },
                                 Modifier.fillMaxWidth().heightIn(min = 56.dp),
                                 shape = MaterialTheme.shapes.medium,
                             ) { Text("Unlock") }
@@ -123,7 +116,9 @@ class PickGoalActivity : FragmentActivity() {
     }
 
     private fun pick(goal: Goal) {
-        val (id, title) = GoalLinks.result(goal)
+        if (!accessAllowed) return
+        val current = ledgerApp.store.goals.firstOrNull { it.id == goal.id } ?: return
+        val (id, title) = GoalLinks.result(current)
         setResult(Activity.RESULT_OK, Intent().putExtra(GoalLinks.EXTRA_GOAL_ID, id).putExtra(GoalLinks.EXTRA_GOAL_TITLE, title))
         finish()
     }

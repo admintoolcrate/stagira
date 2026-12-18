@@ -22,12 +22,17 @@ class RecordUrgeTest {
         assertEquals(today, RecordUrgeActivity.dayFor(-1, today, ZoneOffset.UTC))
     }
 
-    @Test fun `last chosen goal first, then vices`() {
+    @Test fun `only active vices and legacy untyped goals eligible on the requested day`() {
         val since = LocalDate.of(2026, 1, 1)
         val virtue = Goal("a", "Read", since, kind = GoalKind.Virtue)
         val vice = Goal("b", "No alcohol", since, kind = GoalKind.Vice)
         val plain = Goal("c", "Walk", since)
-        assertEquals(listOf("b", "a", "c"), RecordUrgeActivity.ordered(listOf(virtue, vice, plain), null).map { it.id })
-        assertEquals(listOf("c", "b", "a"), RecordUrgeActivity.ordered(listOf(virtue, vice, plain), "c").map { it.id })
+        val recent = vice.copy(id = "d", since = today)
+        val archived = vice.copy(id = "e", archived = true)
+        val deleted = vice.copy(id = "f", deleted = true)
+        val goals = listOf(virtue, vice, plain, recent, archived, deleted)
+        assertEquals(listOf("b", "c"), RecordUrgeActivity.eligibleGoals(goals, "a", today.minusDays(1)).map { it.id })
+        assertEquals(listOf("c", "b"), RecordUrgeActivity.eligibleGoals(goals, "c", today.minusDays(1)).map { it.id })
+        assertEquals(listOf("d", "b", "c"), RecordUrgeActivity.eligibleGoals(goals, "d", today).map { it.id })
     }
 }

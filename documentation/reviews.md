@@ -3,6 +3,10 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 18 December — Galene-inspired goal actions (proposed)
+
+Label New goal and Quick log, preserving the ledger identity. Screen review pending: light, dark, compact width and 2x font.
+
 ## 17 December 2026: cover off by default, outlines at 3:1
 
 Checked the palette against WCAG: text passes 4.5:1, but the outline grey (`#D0D0D0` by day,
@@ -134,8 +138,3 @@ softened gold; the cover and the cover band; Theme `Light · Dark` following the
 chosen; Cover on opening; the transparency slider (0–100 % in steps of 10, with a preview); the
 section headings (a short rule over plain words); the accent line beside passages; Inter and
 Garamond roles; 24 dp cards; no exclamation marks in the app's text; reminders off by default.
-
-
-## 18 December — Galene-inspired goal actions (proposed)
-
-Replace the hidden hold-to-quick-log action with a labelled secondary action and the floating add button with a full-width primary action. Keep Stagira's ledger and tallies; apply Galene's emphasis on visible controls and the family interaction hierarchy. Screen review pending: light, dark, compact width and 2x font, including empty and archived-only states. No visual verification claimed.
