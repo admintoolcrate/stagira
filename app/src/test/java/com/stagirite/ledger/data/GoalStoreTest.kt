@@ -74,6 +74,24 @@ class GoalStoreTest {
     }
 
     @Test
+    fun recoveryRepairsPrimaryWithoutDuplicatingDamagedCopiesOnRestart() {
+        val store = GoalStore(context)
+        store.add("Walk", since)
+        store.add("Read", since)
+        val backup = prefs.getString("ledger.previous", null)
+        prefs.edit().putString("ledger", "damaged").commit()
+
+        assertTrue(GoalStore(context).recoveredFromDamage)
+        assertEquals(backup, prefs.getString("ledger", null))
+        val restarted = GoalStore(context)
+        assertFalse(restarted.recoveredFromDamage)
+        assertEquals(listOf("Walk"), restarted.goals.map { it.title })
+        assertEquals(1, prefs.all.keys.count { it.startsWith("ledger.damaged.") })
+        restarted.add("Write", since)
+        assertEquals(listOf("Walk", "Write"), GoalStore(context).goals.map { it.title })
+    }
+
+    @Test
     fun aDeletedGoalIsKeptAsATombstoneForSyncAndCanBeRestored() {
         val store = GoalStore(context)
         store.add("Walk", since)

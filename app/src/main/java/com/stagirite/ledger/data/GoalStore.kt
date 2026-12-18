@@ -145,9 +145,16 @@ class GoalStore(context: Context) {
         val raw = prefs.getString(KEY, null) ?: return emptyList()
         runCatching { return LedgerCodec.decode(raw) }
         // Unreadable: keep it untouched under another name, and fall back to the last good copy.
-        prefs.edit().putString("$KEY.damaged.${System.currentTimeMillis()}", raw).apply()
+        val backup = prefs.getString(BACKUP, null)
+        val recovered = backup?.let { runCatching { LedgerCodec.decode(it) }.getOrNull() }
+        // Preserve the damaged original and repair the primary copy together. Otherwise
+        // every launch repeats recovery and creates another copy of the damaged ledger.
+        prefs.edit()
+            .putString("$KEY.damaged.${System.currentTimeMillis()}", raw)
+            .apply { if (recovered != null) putString(KEY, backup) }
+            .apply()
         recoveredFromDamage = true
-        return prefs.getString(BACKUP, null)?.let { runCatching { LedgerCodec.decode(it) }.getOrNull() } ?: emptyList()
+        return recovered ?: emptyList()
     }
 
     private fun save() {

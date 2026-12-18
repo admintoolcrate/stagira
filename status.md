@@ -11,6 +11,10 @@ Last updated: 18 December 2026.
 
 - Initialize the damage-recovery flag before loading the ledger so a recovered or unreadable save is reported instead of silently resetting the warning. Added regression coverage for recovery without a previous copy and healthy startup.
 
+## Recovery follow-up (proposed)
+
+- Repair the primary ledger after a successful fallback to its previous readable copy, retaining the damaged original for diagnosis. Regression coverage checks repeated launches and subsequent edits. Branch verification pending; no release requested.
+
 ## The app
 
 - Private habit ledger for Android: count the days you keep. Free, no ads, no accounts, no
