@@ -7,6 +7,10 @@ finish.
 
 Last updated: 18 December 2026.
 
+## Recovery warning fix (pending verification)
+
+- Initialize the damage-recovery flag before loading the ledger so a recovered or unreadable save is reported instead of silently resetting the warning. Added regression coverage for recovery without a previous copy and healthy startup.
+
 ## The app
 
 - Private habit ledger for Android: count the days you keep. Free, no ads, no accounts, no
@@ -209,4 +213,4 @@ decides to deploy; until then, work goes into making it better. The steps, in or
 
 ### 18 Dec — Responsive header follow-up
 
-Apply Galene's verified large-text header treatment to Stagira's goals screen. The date remains visible at 200% text size; Settings and Sort retain their touch targets. Added assertions to the existing 320 dp large-text test. Build and visual review pending.
+Use the newly merged responsive header in the goals screen rather than dropping the date above 130% text scale. Compact 320 dp / 200% test now checks the date, Settings and Sort. Preserve the existing shared header implementation; revalidate on current base.
