@@ -59,6 +59,21 @@ class GoalStoreTest {
     }
 
     @Test
+    fun recoveryWithoutPreviousCopyStillReportsDamage() {
+        prefs.edit().putString("ledger", "not a ledger").commit()
+        val recovered = GoalStore(context)
+        assertTrue(recovered.recoveredFromDamage)
+        assertTrue(recovered.goals.isEmpty())
+        assertTrue(prefs.all.keys.any { it.startsWith("ledger.damaged.") })
+    }
+
+    @Test
+    fun aHealthyLedgerDoesNotReportDamage() {
+        GoalStore(context).add("Walk", since)
+        assertFalse(GoalStore(context).recoveredFromDamage)
+    }
+
+    @Test
     fun aDeletedGoalIsKeptAsATombstoneForSyncAndCanBeRestored() {
         val store = GoalStore(context)
         store.add("Walk", since)

@@ -11,6 +11,10 @@ import java.util.UUID
  */
 class GoalStore(context: Context) {
     private val prefs = context.getSharedPreferences("ledger", Context.MODE_PRIVATE)
+    /** True if the saved ledger couldn't be read and was set aside rather than overwritten. */
+    var recoveredFromDamage = false
+        private set
+
     private val all = mutableStateListOf<Goal>().apply { addAll(load()) }
 
     /** Called after every local change, so sync can push it. */
@@ -136,10 +140,6 @@ class GoalStore(context: Context) {
         save()
         onChange()
     }
-
-    /** True if the saved ledger couldn't be read and was set aside rather than overwritten. */
-    var recoveredFromDamage = false
-        private set
 
     private fun load(): List<Goal> {
         val raw = prefs.getString(KEY, null) ?: return emptyList()
