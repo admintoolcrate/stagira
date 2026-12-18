@@ -24,17 +24,21 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.stagirite.ledger.LedgerApplication
 import com.stagirite.ledger.backup.AutoBackup
 import com.stagirite.ledger.data.Goal
 import com.stagirite.ledger.data.GoalStore
-import kotlin.concurrent.thread
 import com.stagirite.ledger.data.GoalKind
 import com.stagirite.ledger.data.ThemeMode
 import com.stagirite.ledger.ui.LedgerTheme
 import com.stagirite.ledger.ui.Tone
+import com.stagirite.ledger.ui.mediumDate
+import kotlin.concurrent.thread
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -54,6 +58,8 @@ import java.time.ZoneId
  * Only today or yesterday can be recorded; anything else is treated as today.
  */
 class RecordUrgeActivity : ExternalGoalActivity() {
+    private var requestExpired by mutableStateOf(false)
+    private lateinit var requestedDay: LocalDate
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +67,11 @@ class RecordUrgeActivity : ExternalGoalActivity() {
         if (!app.ready) { setResult(Activity.RESULT_CANCELED); finish(); return }
         setResult(Activity.RESULT_CANCELED)
 
-        val day = dayFor(intent.getLongExtra(EXTRA_AT, -1L))
+        requestedDay = savedInstanceState?.takeIf { it.containsKey(STATE_DAY) }
+            ?.getLong(STATE_DAY)?.let(LocalDate::ofEpochDay)
+            ?: dayFor(intent.getLongExtra(EXTRA_AT, -1L))
+        val day = requestedDay
+        requestExpired = !isRecentDay(day, LocalDate.now())
         val last = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAST, null)
 
         setContent {
@@ -83,9 +93,9 @@ class RecordUrgeActivity : ExternalGoalActivity() {
                     ) {
                         Spacer(Modifier.height(24.dp))
                         Text("Record an urge resisted?", style = MaterialTheme.typography.headlineMedium)
-                        val whenText = if (day == LocalDate.now()) "today" else "yesterday"
+                        val whenText = day.format(mediumDate)
                         Text(
-                            "Another app asks to note an urge you rode out $whenText. Choose the goal it belongs to, or leave it.",
+                            "Another app asks to note an urge you rode out on $whenText. Choose the goal it belongs to, or leave it.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -93,6 +103,8 @@ class RecordUrgeActivity : ExternalGoalActivity() {
                             Text("Stagira is locked.", style = MaterialTheme.typography.bodyLarge)
                             OutlinedButton({ requestUnlock() },
                                 Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Unlock") }
+                        } else if (requestExpired) {
+                            Text("This request is no longer for today or yesterday. Open Stagira to log an urge.", style = MaterialTheme.typography.bodyLarge)
                         } else {
                             val goals = eligibleGoals(app.store.goals, last, day)
                             if (goals.isEmpty()) {
@@ -117,8 +129,24 @@ class RecordUrgeActivity : ExternalGoalActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (::requestedDay.isInitialized) requestExpired = !isRecentDay(requestedDay, LocalDate.now())
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::requestedDay.isInitialized) outState.putLong(STATE_DAY, requestedDay.toEpochDay())
+        super.onSaveInstanceState(outState)
+    }
+
     private fun record(app: LedgerApplication, goal: Goal, day: LocalDate) {
-        if (!accessAllowed || !recordIfEligible(app.store, goal.id, day)) return
+        if (!accessAllowed) return
+        val today = LocalDate.now()
+        if (!isRecentDay(day, today)) {
+            requestExpired = true
+            return
+        }
+        if (!recordIfEligible(app.store, goal.id, day, today)) return
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LAST, goal.id).apply()
         setResult(Activity.RESULT_OK)
         // Unlike the main ledger, this flow can finish without MainActivity ever opening.
@@ -132,13 +160,16 @@ class RecordUrgeActivity : ExternalGoalActivity() {
         const val EXTRA_AT = "at"
         private const val PREFS = "intake"
         private const val KEY_LAST = "lastUrgeGoal"
+        private const val STATE_DAY = "requestedDay"
 
         /** Today or yesterday only; anything else (future, older, missing) becomes today. */
         fun dayFor(atMillis: Long, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()): LocalDate {
             if (atMillis <= 0) return today
             val d = Instant.ofEpochMilli(atMillis).atZone(zone).toLocalDate()
-            return if (d == today || d == today.minusDays(1)) d else today
+            return if (isRecentDay(d, today)) d else today
         }
+
+        fun isRecentDay(day: LocalDate, today: LocalDate): Boolean = day == today || day == today.minusDays(1)
 
         /** Legacy untyped goals still accept urges, just as on the main ledger. */
         private fun eligible(goal: Goal, day: LocalDate): Boolean =
@@ -150,7 +181,7 @@ class RecordUrgeActivity : ExternalGoalActivity() {
 
         /** Revalidate at the tap, not just when the request was opened (sync can edit the goal). */
         fun recordIfEligible(store: GoalStore, id: String, day: LocalDate, today: LocalDate = LocalDate.now()): Boolean {
-            if (day != today && day != today.minusDays(1)) return false
+            if (!isRecentDay(day, today)) return false
             val goal = store.find(id)?.takeIf { eligible(it, day) } ?: return false
             store.resistUrge(id, day)
             return store.find(id)?.urgesOn(day) == goal.urgesOn(day) + 1

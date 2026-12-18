@@ -130,7 +130,8 @@ an active Vice or older untyped goal that had started by that day), `PICK_GOAL` 
 from Lyceum. The two pickers share the ledger's lock lifecycle and secure-window setting.
 At confirmation, the current goal and date are checked again; an urge only reports success after
 an increment and refreshes automatic backup if enabled. Caller-supplied source labels are not
-shown as trusted identities. Nothing is returned without the person's tap.
+shown as trusted identities. The requested date is kept across rotation and shown explicitly;
+if it expires, the request cannot record another day. Nothing is returned without the person's tap.
 
 ## Feedback and crashes
 

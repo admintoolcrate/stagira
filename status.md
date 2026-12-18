@@ -5,7 +5,7 @@ working chat so a new chat can pick up from here. Read `CLAUDE.md` and `docs/fam
 first, and `documentation/` for how the app and website are built; update this file before you
 finish.
 
-Last updated: 16 December 2026.
+Last updated: 18 December 2026.
 
 ## The app
 
@@ -66,8 +66,9 @@ site's phone and the Play listing at them. See `documentation/reviews.md`.
   screenshot/recents protection as the main ledger. The urge picker excludes Virtues, archived,
   deleted and not-yet-started goals; legacy untyped goals remain eligible. The tap rechecks the
   date and live goal before reporting success, and a successful urge updates automatic backup.
-- Regression coverage covers goal filtering, stale dates and deleted/archived goals, successful
-  increments and storage round trips. Full Android CI and on-device lock/backup checks remain.
+  The requested date is retained on rotation, shown explicitly and refused if it expires.
+- Regression tests cover goal filtering, stale dates and deleted/archived goals, successful
+  increments, storage round trips, lock on return and secure-window flags. Full Android CI and on-device lock/backup checks remain.
 
 ## Since 3.22 (on main, not released yet)
 
