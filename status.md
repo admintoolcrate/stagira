@@ -206,3 +206,7 @@ decides to deploy; until then, work goes into making it better. The steps, in or
 
 - Play badge and link on the website once live.
 - Ask testers' feedback for small fixes after launch.
+
+### 18 Dec — Responsive header follow-up
+
+Apply Galene's verified large-text header treatment to Stagira's goals screen. The date remains visible at 200% text size; Settings and Sort retain their touch targets. Added assertions to the existing 320 dp large-text test. Build and visual review pending.

@@ -77,3 +77,7 @@ Decided on 15 December 2026 (see [reviews.md](reviews.md)); each is a choice, no
 Settled by the new look and no longer departures: the year card (now white on true black, with
 no cloth) and Settings in cards (the family look allows a card that groups several rows; the one
 single-row card, Appearance, is now a plain row).
+
+### Compact and large-text headers
+
+The goals header retains the date rather than hiding it at large font sizes. Measure the name and date, reserve space for Settings and Sort, and place the date on its own line when required. This applies the family interaction manual's rule that important state should remain available at large text sizes.
