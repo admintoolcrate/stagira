@@ -28,8 +28,8 @@ the store, sync and private titles.
   dotted leaders. At large text sizes the count can move below the title. Five groups show
   the past 25 days. TalkBack reads the run, progress and recent totals together.
 - Tap a row for its page; long-press for Log a slip or Archive, each with Undo.
-- The floating + button: tap for a new goal; hold for Quick log (any goal's slip or urge
-  resisted, a new goal, the weekly review). Also from the launcher icon's long-press shortcuts.
+- A labelled New goal button at the foot of the list, with a separate Quick log action when
+  active goals exist (slip, urge resisted, new goal or weekly review). Launcher shortcuts remain.
 - Archived goals sit below, folded.
 - **New goal and edit** (also in `GoalScreens.kt`): Vice or Virtue first, then the name and start;
   why, target, weekdays and a private title under "More options". Suggestions fill in icon and type.

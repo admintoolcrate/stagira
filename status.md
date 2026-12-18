@@ -5,7 +5,11 @@ working chat so a new chat can pick up from here. Read `CLAUDE.md` and `docs/fam
 first, and `documentation/` for how the app and website are built; update this file before you
 finish.
 
-Last updated: 16 December 2026.
+Last updated: 18 December 2026.
+
+## Goal actions (proposed)
+
+- Label New goal and Quick log explicitly, following Galene's visible-action hierarchy and the shared family guide. Screen review and CI pending; no release requested.
 
 ## The app
 

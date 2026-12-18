@@ -179,7 +179,6 @@ fun GoalListScreen(
     var showArchived by rememberSaveable { mutableStateOf(false) }
     var actionsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var quickLog by rememberSaveable { mutableStateOf(false) }
-    val buzz = rememberBuzz()
     val newGoal = { adding = true }
 
     LaunchedEffect(quick) {
@@ -238,32 +237,19 @@ fun GoalListScreen(
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = bottomBar,
-        floatingActionButton = {
-            // Tap for a new goal; hold for quick logging (a slip, an urge resisted, the weekly review).
-            // The accent, flat, a 56 dp square with 14 dp corners. No shadow.
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(56.dp),
-            ) {
-                Box(
-                    Modifier.combinedClickable(
-                        onClickLabel = "New goal",
-                        onLongClickLabel = "Quick log",
-                        role = Role.Button,
-                        onClick = newGoal,
-                        onLongClick = {
-                            buzz()
-                            quickLog = true
-                        },
-                    ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    // The click labels above give TalkBack both actions; the name says what it is.
-                    Icon(Icons.Filled.Add, contentDescription = "New goal")
+        bottomBar = {
+            Column {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                    Button(onClick = newGoal, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text("New goal")
+                    }
+                    if (goals.isNotEmpty()) {
+                        TextButton(onClick = { quickLog = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text("Quick log")
+                        }
+                    }
                 }
+                bottomBar()
             }
         },
     ) { padding ->
@@ -271,7 +257,7 @@ fun GoalListScreen(
             EmptyState(Modifier.padding(padding))
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = Space.s, bottom = 112.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = Space.s, bottom = Space.l),
                 modifier = Modifier.padding(padding),
             ) {
                 item(key = "date") {
@@ -288,7 +274,7 @@ fun GoalListScreen(
                         LedgerCard(modifier = Modifier.padding(bottom = Space.l)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "Tip: hold + to log a slip or an urge for any goal without opening it.",
+                                    "Quick log lets you record a slip or an urge without opening a goal.",
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -311,7 +297,7 @@ fun GoalListScreen(
                 if (goals.isEmpty()) {
                     item {
                         Text(
-                            "No active goals. Tap + to add one, or restore one below.",
+                            "No active goals. Add a new goal or restore one below.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(8.dp),
@@ -432,7 +418,7 @@ private fun EmptyState(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "Something to stop, or something to keep doing. Tap + and name it. Stagira does the counting.",
+            "Something to stop, or something to keep doing. Choose New goal and name it. Stagira does the counting.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
