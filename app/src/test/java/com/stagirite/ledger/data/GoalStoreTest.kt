@@ -2,6 +2,7 @@ package com.stagirite.ledger.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.stagirite.ledger.intake.RecordUrgeActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -75,6 +76,38 @@ class GoalStoreTest {
         store.add("Walk", since)
         assertFalse(store.mergeIn(store.snapshot))
         assertFalse(store.mergeIn(LedgerCodec.decode(LedgerCodec.encode(store.snapshot))))
+    }
+
+    @Test
+    fun externalUrgeResultMatchesPersistedChange() {
+        val today = since.plusDays(2)
+        storeExternalUrgeScenario(today)
+    }
+
+    private fun storeExternalUrgeScenario(today: LocalDate) {
+        val store = GoalStore(context)
+        store.add("Vice", since, kind = GoalKind.Vice)
+        store.add("Virtue", since, kind = GoalKind.Virtue)
+        store.add("New", today, kind = GoalKind.Vice)
+        val (vice, virtue, recent) = store.goals
+        var changes = 0
+        store.onChange = { changes++ }
+        assertFalse(RecordUrgeActivity.recordIfEligible(store, virtue.id, today, today))
+        assertFalse(RecordUrgeActivity.recordIfEligible(store, recent.id, today.minusDays(1), today))
+        assertFalse(RecordUrgeActivity.recordIfEligible(store, vice.id, today.minusDays(2), today))
+        assertFalse(RecordUrgeActivity.recordIfEligible(store, vice.id, today.plusDays(1), today))
+        assertFalse(RecordUrgeActivity.recordIfEligible(store, "missing", today, today))
+        assertEquals(0, changes)
+        assertTrue(RecordUrgeActivity.recordIfEligible(store, vice.id, today.minusDays(1), today))
+        assertTrue(RecordUrgeActivity.recordIfEligible(store, vice.id, today.minusDays(1), today))
+        assertEquals(2, changes)
+        assertEquals(2, GoalStore(context).find(vice.id)!!.urgesOn(today.minusDays(1)))
+        store.setArchived(vice.id, true)
+        assertFalse(RecordUrgeActivity.recordIfEligible(store, vice.id, today, today))
+        store.delete(recent.id)
+        assertFalse(RecordUrgeActivity.recordIfEligible(store, recent.id, today, today))
+        assertEquals(4, changes)
+        assertEquals(0, GoalStore(context).find(virtue.id)!!.urgesOn(today))
     }
 
     @Test

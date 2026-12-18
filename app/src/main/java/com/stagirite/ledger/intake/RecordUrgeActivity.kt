@@ -24,14 +24,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.fragment.app.FragmentActivity
 import com.stagirite.ledger.LedgerApplication
+import com.stagirite.ledger.backup.AutoBackup
 import com.stagirite.ledger.data.Goal
+import com.stagirite.ledger.data.GoalStore
+import kotlin.concurrent.thread
 import com.stagirite.ledger.data.GoalKind
 import com.stagirite.ledger.data.ThemeMode
 import com.stagirite.ledger.ui.LedgerTheme
@@ -54,20 +53,16 @@ import java.time.ZoneId
  *   extras  "source" (String, e.g. "kairos"), "at" (Long epoch millis, optional)
  * Only today or yesterday can be recorded; anything else is treated as today.
  */
-class RecordUrgeActivity : FragmentActivity() {
-    private var unlocked by mutableStateOf(false)
+class RecordUrgeActivity : ExternalGoalActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = application as LedgerApplication
-        if (app.startupError != null) { setResult(Activity.RESULT_CANCELED); finish(); return }
+        if (!app.ready) { setResult(Activity.RESULT_CANCELED); finish(); return }
         setResult(Activity.RESULT_CANCELED)
 
         val day = dayFor(intent.getLongExtra(EXTRA_AT, -1L))
-        val from = intent.getStringExtra(EXTRA_SOURCE)?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() } ?: "Another app"
         val last = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LAST, null)
-        unlocked = !(app.settings.appLock && app.lock.locked)
-        if (!unlocked) app.lock.prompt(this, "Unlock Stagira") { app.lock.unlock(); unlocked = true }
 
         setContent {
             val settings = app.settings
@@ -90,18 +85,18 @@ class RecordUrgeActivity : FragmentActivity() {
                         Text("Record an urge resisted?", style = MaterialTheme.typography.headlineMedium)
                         val whenText = if (day == LocalDate.now()) "today" else "yesterday"
                         Text(
-                            "$from asks to note an urge you rode out $whenText. Choose the goal it belongs to, or leave it.",
+                            "Another app asks to note an urge you rode out $whenText. Choose the goal it belongs to, or leave it.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (!unlocked) {
+                        if (!accessAllowed) {
                             Text("Stagira is locked.", style = MaterialTheme.typography.bodyLarge)
-                            OutlinedButton({ app.lock.prompt(this@RecordUrgeActivity, "Unlock Stagira") { app.lock.unlock(); unlocked = true } },
+                            OutlinedButton({ requestUnlock() },
                                 Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Unlock") }
                         } else {
-                            val goals = ordered(app.store.goals, last)
+                            val goals = eligibleGoals(app.store.goals, last, day)
                             if (goals.isEmpty()) {
-                                Text("You don't have a goal in Stagira yet.", style = MaterialTheme.typography.bodyLarge)
+                                Text("No active vice goal can be logged for this day.", style = MaterialTheme.typography.bodyLarge)
                             }
                             goals.forEach { g ->
                                 OutlinedButton(shape = MaterialTheme.shapes.medium, 
@@ -123,9 +118,11 @@ class RecordUrgeActivity : FragmentActivity() {
     }
 
     private fun record(app: LedgerApplication, goal: Goal, day: LocalDate) {
-        app.store.resistUrge(goal.id, day)
+        if (!accessAllowed || !recordIfEligible(app.store, goal.id, day)) return
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_LAST, goal.id).apply()
         setResult(Activity.RESULT_OK)
+        // Unlike the main ledger, this flow can finish without MainActivity ever opening.
+        thread(name = "backup") { AutoBackup.runIfNeeded(applicationContext, app.store, app.settings) }
         finish()
     }
 
@@ -143,8 +140,20 @@ class RecordUrgeActivity : FragmentActivity() {
             return if (d == today || d == today.minusDays(1)) d else today
         }
 
-        /** The last goal chosen first, then Vices (where urges belong), then the rest. */
-        fun ordered(goals: List<Goal>, lastId: String?): List<Goal> =
-            goals.sortedWith(compareBy({ it.id != lastId }, { it.kind != GoalKind.Vice }))
+        /** Legacy untyped goals still accept urges, just as on the main ledger. */
+        private fun eligible(goal: Goal, day: LocalDate): Boolean =
+            !goal.archived && !goal.deleted && goal.kind != GoalKind.Virtue && !day.isBefore(goal.since)
+
+        /** Only active goals that can record this day; keep the last valid choice first. */
+        fun eligibleGoals(goals: List<Goal>, lastId: String?, day: LocalDate): List<Goal> =
+            goals.filter { eligible(it, day) }.sortedWith(compareBy({ it.id != lastId }, { it.kind != GoalKind.Vice }))
+
+        /** Revalidate at the tap, not just when the request was opened (sync can edit the goal). */
+        fun recordIfEligible(store: GoalStore, id: String, day: LocalDate, today: LocalDate = LocalDate.now()): Boolean {
+            if (day != today && day != today.minusDays(1)) return false
+            val goal = store.find(id)?.takeIf { eligible(it, day) } ?: return false
+            store.resistUrge(id, day)
+            return store.find(id)?.urgesOn(day) == goal.urgesOn(day) + 1
+        }
     }
 }
