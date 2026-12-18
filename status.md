@@ -7,6 +7,10 @@ finish.
 
 Last updated: 16 December 2026.
 
+## Recovery warning fix (pending verification)
+
+- Initialize the damage-recovery flag before loading the ledger so a recovered or unreadable save is reported instead of silently resetting the warning. Added regression coverage for recovery without a previous copy and healthy startup.
+
 ## The app
 
 - Private habit ledger for Android: count the days you keep. Free, no ads, no accounts, no
