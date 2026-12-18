@@ -5,7 +5,11 @@ working chat so a new chat can pick up from here. Read `CLAUDE.md` and `docs/fam
 first, and `documentation/` for how the app and website are built; update this file before you
 finish.
 
-Last updated: 16 December 2026.
+Last updated: 18 December 2026.
+
+## Galene design alignment (proposed)
+
+- Galene is the reference implementation for interaction design, within the shared family guide. Expose Quick log as a visible text action while preserving the ledger's primary add action and existing shortcut. Branch CI and actual screen review pending.
 
 ## The app
 

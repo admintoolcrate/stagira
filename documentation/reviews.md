@@ -3,6 +3,14 @@
 Design and quality reviews of the app and website, newest first. Each says what was checked,
 what was found, and what changed; open questions stay open here until decided.
 
+## 18 December 2026: Galene interaction reference (proposed)
+
+Source review against Galene's home and the shared family interaction hierarchy: frequent
+actions should not require a hidden gesture. The ledger now exposes Quick log as a labelled
+48 dp text action above active goals, keeping + as the primary add action and its hold shortcut.
+No change to the tally identity or shared tokens. Screen review at compact width, light/dark
+and 2x font, and store screenshot refresh remain required before merge.
+
 ## 17 December 2026: cover off by default, outlines at 3:1
 
 Checked the palette against WCAG: text passes 4.5:1, but the outline grey (`#D0D0D0` by day,

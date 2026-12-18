@@ -28,6 +28,7 @@ the store, sync and private titles.
   dotted leaders. At large text sizes the count can move below the title. Five groups show
   the past 25 days. TalkBack reads the run, progress and recent totals together.
 - Tap a row for its page; long-press for Log a slip or Archive, each with Undo.
+- Quick log is a visible text action above the active goals; the hold shortcut remains.
 - The floating + button: tap for a new goal; hold for Quick log (any goal's slip or urge
   resisted, a new goal, the weekly review). Also from the launcher icon's long-press shortcuts.
 - Archived goals sit below, folded.

@@ -282,13 +282,21 @@ fun GoalListScreen(
                         modifier = Modifier.padding(bottom = Space.l).semantics { heading() },
                     )
                 }
+                if (goals.isNotEmpty()) {
+                    item(key = "quick-log") {
+                        TextButton(
+                            onClick = { quickLog = true },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text("Quick log") }
+                    }
+                }
                 if (showHoldHint && goals.isNotEmpty()) {
                     item(key = "hint") {
                         // Shown once: the hold gestures are otherwise easy to miss.
                         LedgerCard(modifier = Modifier.padding(bottom = Space.l)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "Tip: hold + to log a slip or an urge for any goal without opening it.",
+                                    "Quick log lets you record a slip or an urge without opening a goal. Holding + is a shortcut.",
                                     style = MaterialTheme.typography.bodySmall,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -526,7 +534,7 @@ private fun QuickLogSheet(
         ) {
             Text("Quick log", style = MaterialTheme.typography.titleLarge)
             Text(
-                "Every day counts as kept unless you log otherwise. Hold + to open this any time.",
+                "Every day counts as kept unless you log otherwise. Open Quick log from the ledger or hold +.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

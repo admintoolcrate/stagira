@@ -13,6 +13,9 @@ no analytics. The app is `com.stagirite.ledger`; the website (stagira.toolcrate.
   adds an entry to `documentation/reviews.md`.
 
 ## Design language (ToolCrate family)
+- Galene is the current reference implementation for design and interaction quality. Apply its
+  hierarchy, accessible controls and progressive disclosure where they serve the ledger; retain
+  Stagira's own tally identity and Mono default. Shared standards still belong in toolcrate-family.
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
   change.

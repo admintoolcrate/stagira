@@ -34,7 +34,7 @@ A minimal Android app (**Stagira** on your home screen) that does one thing: nam
   once, after a milestone of a week or more.
 - **Targets** — an optional aim per goal (30, 90, 180 or 365 days); the goal page shows how far you have to go.
 - **Archive** — hide finished or paused goals without losing them; restore any time.
-- **Quick actions** — long-press a goal on the list to log a slip or archive it, with Undo. Hold +
+- **Quick actions** — long-press a goal on the list to log a slip or archive it, with Undo. Tap Quick log or hold +
   (or long-press the app icon) for Quick log: any goal's slip or urge, a new goal, the weekly review.
 - **Sort** — as added, longest current run, next milestone, or name.
 - **Suggestions** when adding a goal (No alcohol, Exercise, Read …) fill in the icon and type.
