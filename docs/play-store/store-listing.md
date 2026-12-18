@@ -20,7 +20,7 @@ WHAT IT DOES
 • Day counts for any number of goals, started today or on a day in the past
 • See 25 days of tallies at a glance and a full year on each goal’s page
 • Log a slip for today, yesterday or any earlier day, with an optional note
-• Hold + for Quick log: any goal's slip, or an urge you resisted, without opening it
+• Tap Quick log: any goal's slip, or an urge you resisted, without opening it
 • Milestones from your first day to years ahead, falling on the real anniversary
 • Progress measured by the gaps between slips: are your runs getting longer?
 • Calendars, stats, run charts and a weekly review

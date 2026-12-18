@@ -11,6 +11,10 @@ Last updated: 18 December 2026.
 
 - Initialize the damage-recovery flag before loading the ledger so a recovered or unreadable save is reported instead of silently resetting the warning. Added regression coverage for recovery without a previous copy and healthy startup.
 
+## Goal actions (proposed)
+
+- Visible New goal and Quick log actions, with Galene as design reference. CI and screen review pending.
+
 ## The app
 
 - Private habit ledger for Android: count the days you keep. Free, no ads, no accounts, no
