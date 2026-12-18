@@ -48,6 +48,12 @@ class LedgerScreenTest {
                 }
             }
         }
+        // The date was previously hidden at 200% to make room for the header actions.
+        // Keep it visible on a second line instead, with both actions still reachable.
+        val date = today.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).lowercase()
+        compose.onNodeWithText(date).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Settings").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Sort").assertIsDisplayed()
         val from = today.minusDays(24)
         val kept = goal.scheduledDaysBetween(from, today) - goal.missedBetween(from, today)
         compose.onNode(hasContentDescription(run, substring = true) and

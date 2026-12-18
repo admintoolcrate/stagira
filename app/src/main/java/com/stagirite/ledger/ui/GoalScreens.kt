@@ -203,8 +203,7 @@ fun GoalListScreen(
                     .pointerInput(Unit) { detectTapGestures(onLongPress = { onTitleLongPress() }) }
                     // Screen readers can't long-press a title, so offer it as an action.
                     .semantics { onLongClick(label = "Show or hide private titles") { onTitleLongPress(); true } },
-                meta = if (LocalDensity.current.fontScale > 1.3f) null else
-                    today.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).lowercase(),
+                meta = today.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")).lowercase(),
             ) {
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")

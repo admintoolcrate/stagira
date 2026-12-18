@@ -210,3 +210,7 @@ decides to deploy; until then, work goes into making it better. The steps, in or
 
 - Play badge and link on the website once live.
 - Ask testers' feedback for small fixes after launch.
+
+### 18 Dec — Responsive header follow-up
+
+Use the newly merged responsive header in the goals screen rather than dropping the date above 130% text scale. Compact 320 dp / 200% test now checks the date, Settings and Sort. Preserve the existing shared header implementation; revalidate on current base.
