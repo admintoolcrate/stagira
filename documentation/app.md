@@ -64,7 +64,7 @@ sync.
 
 - The goals: `GoalStore`, as JSON (`LedgerCodec`) in the private SharedPreferences file
   `ledger`. Deleted goals stay as tombstones so deletions sync; `goals` hides them. A save that
-  can't be read is kept aside and the last good copy restored.
+  can't be read is kept aside and the last good copy restored to the primary storage in the same preferences edit, so restarting does not repeat a successful recovery.
 - Settings: `Settings`, in SharedPreferences `settings` (theme, cover on opening, widget
   transparency, sort order, lock, reminders, personalise switches, per-goal reminder times).
 - Sync state: SharedPreferences `sync`; the sync key: `vault`, encrypted by an Android Keystore key.
